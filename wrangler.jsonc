@@ -1,0 +1,9 @@
+{
+  "name": "style-meet-weather-web",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-04",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  }
+}
