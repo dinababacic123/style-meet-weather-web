@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STYLE MEET WEATHER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Anton&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;0,6..96,800;1,6..96,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Great+Vibes&family=Italiana&family=Jost:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="is-intro day-mode" data-theme="Clean Girl">
+
+<header class="topbar" id="topbar">
+  <div class="brand-wrap">
+    <span class="kicker" id="cycle-badge">DAY EDITION</span>
+    <h1>STYLE <span class="script-inline">Meet</span> WEATHER</h1>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#today">The Edit</a>
+    <a href="#complete">Pieces</a>
+    <a href="#style">Aesthetics</a>
+    <a href="#beauty">Beauty &amp; Air</a>
+    <a href="#week">5-Day</a>
+  </nav>
+  <div class="mode-switch" role="group" aria-label="Day or night mode">
+    <button type="button" class="mode-btn" data-cycle="auto" aria-pressed="true">Auto</button>
+    <button type="button" class="mode-btn" data-cycle="day" aria-pressed="false">Day</button>
+    <button type="button" class="mode-btn" data-cycle="night" aria-pressed="false">Night</button>
+  </div>
+  <div class="finder" id="bar-finder"></div>
+</header>
+
+<section class="cover" id="cover" aria-label="Welcome">
+  <div class="cover-inner">
+    <div class="cover-meta">
+      <span>VOL. 01</span>
+      <span>/</span>
+      <span>WEATHER-DRIVEN WARDROBE</span>
+    </div>
+
+    <h2 class="cover-title">
+      <span class="display-word">STYLE MEET</span>
+      <span class="script-word">Weather</span>
+    </h2>
+
+    <div class="cover-search-box" id="cover-finder">
+      <form id="search" role="search" onsubmit="event.preventDefault()">
+        <input id="q" name="q" type="search" placeholder="City — Sarajevo, Paris, Milan, Tokyo…" autocomplete="off" aria-label="City name">
+        <button type="submit" class="btn-primary">Enter</button>
+        <button type="button" id="locate" class="btn-ghost">Locate</button>
+      </form>
+      <ul id="results" class="results" hidden></ul>
+      <p id="status" role="status" hidden></p>
+    </div>
+
+    <div class="cover-footer-strip">
+      <span>06:00–20:00 LIGHT</span>
+      <span>·</span>
+      <span>20:00–06:00 NOIR</span>
+      <span>·</span>
+      <span>14 AESTHETICS</span>
+    </div>
+  </div>
+</section>
+
+<main id="app" hidden></main>
+
+<script type="module" src="app.js" onerror="var s=document.getElementById('status');s.hidden=false;s.textContent='Run via http://localhost:8080 with all JS files in the same folder.'"></script>
+</body>
+</html>
