@@ -74,6 +74,7 @@ export default {
       return json({ ok: true });
     }
 
-    return json({ error: 'Not found' }, 404);
+    // Serve the website's static files (HTML, CSS, JS).
+return env.ASSETS.fetch(req);
   }
 };
