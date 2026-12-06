@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>STYLE MEETS WEATHER</title>
-  <meta name="description" content="Have finding weather-appropriate clothes be the easiest daily task. Style meets weather: your personal stylist, your daily edit, and insight on beauty and daily essentials.">
+  <meta name="description" content="Discover outfits that match your personal style and the weather.">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,136 +17,126 @@
 
 <body class="is-intro day-mode" data-theme="Clean Girl">
 
-  <!-- ONBOARDING -->
+  <!-- SINGLE-VIEW ONBOARDING -->
   <section class="cover onboarding" id="onboarding">
     <div class="onboarding-shell">
 
       <div class="onboarding-topline">
-        <span class="kicker">YOUR PERSONAL STYLIST · YOUR DAILY EDIT</span>
-        <span>STYLE MEETS WEATHER</span>
+        <span class="kicker">VOL. 01 · WEATHER-DRIVEN WARDROBE</span>
+        <span>YOUR DAILY EDIT</span>
       </div>
 
-      <div class="onboarding-progress" aria-hidden="true">
-        <span class="progress-fill" id="progress-fill"></span>
-      </div>
+      <div id="onboarding-content" style="padding: 28px 0 8px; justify-content: flex-start;">
 
-      <div id="onboarding-content">
-
-        <!-- STEP 1: WELCOME -->
-        <section class="onboarding-step welcome-layout" id="welcome-step">
-          <p class="eyebrow">STYLE MEETS WEATHER · YOUR PERSONAL STYLIST &amp; DAILY EDIT</p>
-
-          <h2 class="welcome-heading">
-            Style meets <em>Weather</em>
+        <!-- WEBSITE TITLE & DESCRIPTION -->
+        <div class="step-heading" style="max-width: 760px; margin-bottom: 32px;">
+          <p class="eyebrow">PERSONAL STYLE · HAIR CARE · LIVE FORECAST</p>
+          <h2 class="welcome-heading" style="font-size: clamp(38px, 6vw, 72px); margin: 12px 0 14px;">
+            STYLE MEETS <em>Weather</em>
           </h2>
-
-          <p class="onboarding-copy">
-            Have finding weather-appropriate clothes be the easiest daily task. A weather-driven wardrobe that helps you decide what to wear every day while giving you insight on beauty and styling details.
+          <p style="max-width: 62ch;">
+            An editorial wardrobe and beauty guide tailored to your forecast. Tell us your styling preference, aesthetic, hair texture, and city below to generate personalized outfits, layering advice, hair care, and air quality insights.
           </p>
+        </div>
 
-          <button type="button" class="onboarding-primary" id="start-onboarding">
-            Open my daily edit <span>→</span>
-          </button>
+        <!-- ALL QUESTIONS IN ONE VIEW -->
+        <div style="display: grid; gap: 32px;">
 
-          <p class="micro-note">
-            YOUR PERSONAL STYLIST · DAILY EDIT · WEATHER &amp; BEAUTY INSIGHT
-          </p>
-        </section>
+          <!-- 01. GENDER / STYLING -->
+          <div>
+            <p class="eyebrow" style="margin-bottom: 10px;">01 — STYLING SECTION</p>
+            <div class="choice-grid" id="gender-options">
+              <button type="button" class="choice-card is-selected" data-gender="female" style="min-height: 110px; padding: 16px;">
+                <span class="choice-title" style="font-size: 20px;">Female</span>
+                <span class="choice-description">Feminine silhouettes &amp; footwear</span>
+                <span class="choice-check" aria-hidden="true">✓</span>
+              </button>
 
-        <!-- STEP 2: GENDER -->
-        <section class="onboarding-step" id="gender-step" hidden>
-          <div class="step-heading">
-            <p class="eyebrow">01 — STYLING PREFERENCE</p>
-            <h2>Let's start with your fit.</h2>
-            <p>Which styling direction would you like for your daily edit?</p>
+              <button type="button" class="choice-card" data-gender="male" style="min-height: 110px; padding: 16px;">
+                <span class="choice-title" style="font-size: 20px;">Male</span>
+                <span class="choice-description">Masculine silhouettes &amp; footwear</span>
+                <span class="choice-check" aria-hidden="true">✓</span>
+              </button>
+
+              <button type="button" class="choice-card" data-gender="neutral" style="min-height: 110px; padding: 16px;">
+                <span class="choice-title" style="font-size: 20px;">Neutral</span>
+                <span class="choice-description">Gender-neutral &amp; versatile pieces</span>
+                <span class="choice-check" aria-hidden="true">✓</span>
+              </button>
+            </div>
           </div>
 
-          <div class="choice-grid" id="gender-options">
-            <button type="button" class="choice-card" data-gender="female">
-              <span class="choice-mark">♀</span>
-              <span class="choice-title">Female</span>
-              <span class="choice-description">Feminine silhouettes, layers &amp; styling</span>
-              <span class="choice-check" aria-hidden="true">✓</span>
-            </button>
-
-            <button type="button" class="choice-card" data-gender="male">
-              <span class="choice-mark">♂</span>
-              <span class="choice-title">Male</span>
-              <span class="choice-description">Menswear silhouettes, layers &amp; styling</span>
-              <span class="choice-check" aria-hidden="true">✓</span>
-            </button>
-
-            <button type="button" class="choice-card" data-gender="neutral">
-              <span class="choice-mark">✦</span>
-              <span class="choice-title">Neutral</span>
-              <span class="choice-description">Gender-neutral, adaptable everyday fits</span>
-              <span class="choice-check" aria-hidden="true">✓</span>
-            </button>
+          <!-- 02. STYLE / AESTHETIC -->
+          <div>
+            <p class="eyebrow" style="margin-bottom: 10px;">02 — YOUR STYLE TYPE</p>
+            <div class="aesthetic-grid" id="aesthetic-options"></div>
           </div>
 
-          <div class="step-actions">
-            <button type="button" class="onboarding-back" data-back="welcome-step">← Back</button>
-          </div>
-        </section>
+          <!-- 03. HAIR TYPE -->
+          <div>
+            <p class="eyebrow" style="margin-bottom: 10px;">03 — YOUR HAIR TYPE</p>
+            <div class="aesthetic-grid" id="hair-options" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+              <button type="button" class="aesthetic-card" data-hair-texture="Straight">
+                <span class="aesthetic-number">01</span>
+                <span>Straight</span>
+                <span class="aesthetic-arrow" aria-hidden="true">✓</span>
+              </button>
 
-        <!-- STEP 3: AESTHETIC -->
-        <section class="onboarding-step" id="aesthetic-step" hidden>
-          <div class="step-heading">
-            <p class="eyebrow">02 — YOUR AESTHETIC</p>
-            <h2>What's your style vibe?</h2>
-            <p>Pick the aesthetic that best matches your wardrobe.</p>
-          </div>
+              <button type="button" class="aesthetic-card is-selected" data-hair-texture="Wavy">
+                <span class="aesthetic-number">02</span>
+                <span>Wavy</span>
+                <span class="aesthetic-arrow" aria-hidden="true">✓</span>
+              </button>
 
-          <div class="aesthetic-grid" id="aesthetic-options"></div>
+              <button type="button" class="aesthetic-card" data-hair-texture="Curly">
+                <span class="aesthetic-number">03</span>
+                <span>Curly</span>
+                <span class="aesthetic-arrow" aria-hidden="true">✓</span>
+              </button>
 
-          <div class="step-actions">
-            <button type="button" class="onboarding-back" data-back="gender-step">← Back</button>
-            <span class="micro-note">Select an aesthetic to continue to location.</span>
-          </div>
-        </section>
-
-        <!-- STEP 4: LOCATION -->
-        <section class="onboarding-step" id="location-step" hidden>
-          <div class="step-heading">
-            <p class="eyebrow">03 — YOUR LOCATION</p>
-            <h2>Where are you heading today?</h2>
-            <p>We'll check the forecast so getting dressed is effortless.</p>
-          </div>
-
-          <div class="location-panel">
-            <form id="search" role="search">
-              <label for="q">ENTER YOUR CITY</label>
-
-              <div class="location-input-row">
-                <input
-                  id="q"
-                  name="q"
-                  type="search"
-                  placeholder="Sarajevo, Paris, Milan, Tokyo..."
-                  autocomplete="off"
-                  required
-                >
-
-                <button type="submit" class="btn-primary">
-                  Find my weather
-                </button>
-              </div>
-            </form>
-
-            <div class="location-divider">OR</div>
-
-            <button type="button" id="locate" class="location-detect">
-              Use my current location
-            </button>
-
-            <ul id="results" class="results" hidden></ul>
-            <p id="status" role="status" aria-live="polite" hidden></p>
+              <button type="button" class="aesthetic-card" data-hair-texture="Coily">
+                <span class="aesthetic-number">04</span>
+                <span>Coily</span>
+                <span class="aesthetic-arrow" aria-hidden="true">✓</span>
+              </button>
+            </div>
           </div>
 
-          <div class="step-actions">
-            <button type="button" class="onboarding-back" data-back="aesthetic-step">← Back</button>
+          <!-- 04. LOCATION & PROCEED -->
+          <div>
+            <p class="eyebrow" style="margin-bottom: 10px;">04 — YOUR LOCATION</p>
+            <div class="location-panel" style="max-width: 100%;">
+              <form id="search" role="search">
+                <label for="q">ENTER YOUR CITY TO PROCEED</label>
+
+                <div class="location-input-row">
+                  <input
+                    id="q"
+                    name="q"
+                    type="search"
+                    placeholder="Sarajevo, Paris, Milan, Tokyo..."
+                    autocomplete="off"
+                    required
+                  >
+
+                  <button type="submit" class="onboarding-primary">
+                    See My Edit <span>→</span>
+                  </button>
+                </div>
+              </form>
+
+              <div class="location-divider">OR</div>
+
+              <button type="button" id="locate" class="location-detect">
+                Use my current location &amp; proceed
+              </button>
+
+              <ul id="results" class="results" hidden></ul>
+              <p id="status" role="status" aria-live="polite" hidden></p>
+            </div>
           </div>
-        </section>
+
+        </div>
 
       </div>
 
@@ -162,7 +152,7 @@
     </div>
 
     <nav aria-label="Sections">
-      <a href="#today">Daily Edit</a>
+      <a href="#today">The Edit</a>
       <a href="#complete">Pieces</a>
       <a href="#style">Aesthetics</a>
       <a href="#beauty">Beauty &amp; Air</a>
