@@ -1,107 +1,100 @@
 import { AESTHETICS } from './outfit-engine.js';
 
-const STEPS = ['welcome-step', 'gender-step', 'aesthetic-step', 'location-step'];
+const aestheticGrid = document.getElementById('aesthetic-options');
+const genderGrid = document.getElementById('gender-options');
+const hairGrid = document.getElementById('hair-options');
 
 function readPrefs() {
   try {
-    return JSON.parse(localStorage.getItem('prefs') || '{}') || {};
+    return JSON.parse(localStorage.getItem('prefs') || '{}');
   } catch {
     return {};
   }
 }
 
-function writePrefs(patch) {
+function updatePrefs(patch) {
   try {
-    const current = readPrefs();
-    localStorage.setItem('prefs', JSON.stringify({ ...current, ...patch }));
+    const cur = readPrefs();
+    localStorage.setItem('prefs', JSON.stringify({ ...cur, ...patch }));
   } catch {}
 }
 
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, c => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[c]));
-}
+const saved = readPrefs();
+const initialGender = saved.gender || 'female';
+const initialAes = AESTHETICS.includes(saved.aes) ? saved.aes : (AESTHETICS[0] || 'Clean Girl');
+const initialHairTexture = (saved.hair && saved.hair.texture) || 'Wavy';
 
-function showStep(stepId) {
-  const idx = Math.max(0, STEPS.indexOf(stepId));
-
-  STEPS.forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.hidden = id !== stepId;
+// 1. Highlight saved/default Gender
+if (genderGrid) {
+  genderGrid.querySelectorAll('.choice-card').forEach(card => {
+    card.classList.toggle('is-selected', card.dataset.gender === initialGender);
   });
 
-  const fill = document.getElementById('progress-fill');
-  if (fill) {
-    fill.style.width = `${((idx + 1) / STEPS.length) * 100}%`;
-  }
-}
-
-function syncSelections() {
-  const prefs = readPrefs();
-
-  document.querySelectorAll('#gender-options [data-gender]').forEach(btn => {
-    const selected = btn.dataset.gender === prefs.gender;
-    btn.classList.toggle('is-selected', selected);
-    btn.setAttribute('aria-pressed', String(selected));
-  });
-
-  document.querySelectorAll('#aesthetic-options [data-aes]').forEach(btn => {
-    const selected = btn.dataset.aes === prefs.aes;
-    btn.classList.toggle('is-selected', selected);
-    btn.setAttribute('aria-pressed', String(selected));
+  genderGrid.addEventListener('click', e => {
+    const card = e.target.closest('[data-gender]');
+    if (!card) return;
+    genderGrid.querySelectorAll('.choice-card').forEach(c => c.classList.toggle('is-selected', c === card));
+    updatePrefs({ gender: card.dataset.gender });
   });
 }
 
-function renderAestheticCards() {
-  const container = document.getElementById('aesthetic-options');
-  if (!container) return;
-
-  container.innerHTML = AESTHETICS.map((name, i) => `
-    <button type="button" class="aesthetic-card" data-aes="${escapeHtml(name)}">
-      <span class="aesthetic-number">${String(i + 1).padStart(2, '0')}</span>
-      <span>${escapeHtml(name)}</span>
-      <span class="aesthetic-arrow" aria-hidden="true">→</span>
+// 2. Populate & highlight Style / Aesthetic
+if (aestheticGrid && Array.isArray(AESTHETICS)) {
+  aestheticGrid.innerHTML = AESTHETICS.map((name, idx) => `
+    <button
+      type="button"
+      class="aesthetic-card ${name === initialAes ? 'is-selected' : ''}"
+      data-aes-pick="${name}"
+    >
+      <span class="aesthetic-number">${String(idx + 1).padStart(2, '0')}</span>
+      <span>${name}</span>
+      <span class="aesthetic-arrow" aria-hidden="true">✓</span>
     </button>
   `).join('');
+
+  aestheticGrid.addEventListener('click', e => {
+    const card = e.target.closest('[data-aes-pick]');
+    if (!card) return;
+    const chosen = card.dataset.aesPick;
+    aestheticGrid.querySelectorAll('.aesthetic-card').forEach(c => c.classList.toggle('is-selected', c === card));
+    updatePrefs({ aes: chosen });
+    document.body.dataset.theme = chosen;
+  });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  renderAestheticCards();
-  syncSelections();
-  showStep('welcome-step');
-
-  document.getElementById('start-onboarding')?.addEventListener('click', () => {
-    showStep('gender-step');
+// 3. Highlight saved/default Hair Type
+if (hairGrid) {
+  hairGrid.querySelectorAll('.aesthetic-card').forEach(card => {
+    card.classList.toggle('is-selected', card.dataset.hairTexture === initialHairTexture);
   });
 
-  document.getElementById('gender-options')?.addEventListener('click', e => {
-    const btn = e.target.closest('[data-gender]');
-    if (!btn) return;
+  hairGrid.addEventListener('click', e => {
+    const card = e.target.closest('[data-hair-texture]');
+    if (!card) return;
+    hairGrid.querySelectorAll('.aesthetic-card').forEach(c => c.classList.toggle('is-selected', c === card));
 
-    writePrefs({ gender: btn.dataset.gender });
-    syncSelections();
-    showStep('aesthetic-step');
+    const cur = readPrefs();
+    const hair = {
+      texture: 'Wavy',
+      length: 'Medium',
+      density: 'Medium',
+      frizz: 'Moderate',
+      styling: 'Natural',
+      ...(cur.hair || {}),
+      texture: card.dataset.hairTexture
+    };
+    updatePrefs({ hair });
   });
+}
 
-  document.getElementById('aesthetic-options')?.addEventListener('click', e => {
-    const btn = e.target.closest('[data-aes]');
-    if (!btn) return;
-
-    const aes = btn.dataset.aes;
-    document.body.dataset.theme = aes;
-    writePrefs({ aes });
-    syncSelections();
-    showStep('location-step');
-  });
-
-  document.querySelectorAll('[data-back]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      showStep(btn.dataset.back);
-    });
-  });
+// 4. Transition to main app once location is chosen in app.js
+const obs = new MutationObserver(() => {
+  if (!document.body.classList.contains('is-intro')) {
+    const topbar = document.getElementById('topbar');
+    const onboarding = document.getElementById('onboarding');
+    if (topbar) topbar.hidden = false;
+    if (onboarding) onboarding.hidden = true;
+    obs.disconnect();
+  }
 });
+obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
