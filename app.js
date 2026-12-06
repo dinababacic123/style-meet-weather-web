@@ -57,7 +57,6 @@ function applyDayNightMode(cyclePref = 'auto') {
   document.body.classList.toggle('day-mode', !night);
 
   const badge = $('#cycle-badge');
-
   if (badge) {
     badge.textContent = night
       ? 'NOIR EDITION · 20:00–06:00'
@@ -65,10 +64,7 @@ function applyDayNightMode(cyclePref = 'auto') {
   }
 
   document.querySelectorAll('.mode-btn').forEach(btn => {
-    btn.setAttribute(
-      'aria-pressed',
-      String(btn.dataset.cycle === cyclePref)
-    );
+    btn.setAttribute('aria-pressed', String(btn.dataset.cycle === cyclePref));
   });
 }
 
@@ -77,7 +73,6 @@ function applyTheme(aes) {
 }
 
 function enterApp() {
-  // Sync any selections made during onboarding
   const latestPrefs = readStore('prefs', {});
   if (AESTHETICS.includes(latestPrefs.aes)) {
     S.aes = latestPrefs.aes;
@@ -103,10 +98,7 @@ function enterApp() {
     if (topbar) topbar.hidden = false;
     $('#app').hidden = false;
 
-    window.scrollTo({
-      top: 0,
-      behavior: 'instant'
-    });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   draw();
@@ -123,7 +115,6 @@ async function getJson(url) {
   }
 
   const res = await fetch(url);
-
   if (!res.ok) {
     throw new Error(
       res.status === 429
@@ -133,12 +124,7 @@ async function getJson(url) {
   }
 
   const d = await res.json();
-
-  writeStore(key, {
-    t: Date.now(),
-    d
-  });
-
+  writeStore(key, { t: Date.now(), d });
   return d;
 }
 
@@ -183,30 +169,17 @@ const NAMES = {
   umbrella: 'Umbrella'
 };
 
-
-// ==========================================
-// UNSPLASH PHOTO API
-// ==========================================
-
-// Leave empty ('') when deployed directly on your Cloudflare Worker,
-// or set to your Worker URL if running frontend separately.
 const PHOTO_API = '';
-
 const tracked = new Set();
 
 async function photosFor(q) {
-  if (S.photos[q]) {
-    return S.photos[q];
-  }
+  if (S.photos[q]) return S.photos[q];
 
   try {
-    const r = await fetch(
-      `${PHOTO_API}/search?q=${encodeURIComponent(q)}`
-    );
-
+    const r = await fetch(`${PHOTO_API}/search?q=${encodeURIComponent(q)}`);
     if (!r.ok) return null;
-
-    return (S.photos[q] = (await r.json()).photos);
+    const data = await r.json();
+    return (S.photos[q] = data.photos || null);
   } catch {
     return null;
   }
@@ -217,48 +190,24 @@ async function showPhoto(q, k) {
   const p = ph && ph[k];
   const el = $('#plate');
 
-  if (!p || !el || el.dataset.key !== q + '|' + k) {
-    return;
-  }
+  if (!p || !el || el.dataset.key !== q + '|' + k) return;
 
   el.className = 'photo';
-
   el.innerHTML = `
     <img src="${esc(p.url)}" alt="${esc(p.alt)}">
-
     <p class="credit">
       Photo by
-      <a
-        href="${esc(p.profile)}"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        ${esc(p.name)}
-      </a>
+      <a href="${esc(p.profile)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a>
       on
-      <a
-        href="https://unsplash.com/?utm_source=style_meet_weather&utm_medium=referral"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Unsplash
-      </a>
+      <a href="https://unsplash.com/?utm_source=style_meet_weather&utm_medium=referral" target="_blank" rel="noopener noreferrer">Unsplash</a>
     </p>
   `;
 
-  if (!tracked.has(p.id)) {
+  if (!tracked.has(p.id) && p.download) {
     tracked.add(p.id);
-
-    fetch(
-      `${PHOTO_API}/track?loc=${encodeURIComponent(p.download)}`
-    ).catch(() => {});
+    fetch(`${PHOTO_API}/track?loc=${encodeURIComponent(p.download)}`).catch(() => {});
   }
 }
-
-
-// ==========================================
-// USER PREFERENCES
-// ==========================================
 
 const savedPrefs = readStore('prefs', {});
 
@@ -276,21 +225,10 @@ const S = {
   w: null,
   a: null,
   look: null,
-
   gender: normalizeGender(savedPrefs.gender),
-
-  aes: AESTHETICS.includes(savedPrefs.aes)
-    ? savedPrefs.aes
-    : 'Clean Girl',
-
-  occ: OCCASIONS.includes(savedPrefs.occ)
-    ? savedPrefs.occ
-    : 'Coffee date',
-
-  cycle: ['auto', 'day', 'night'].includes(savedPrefs.cycle)
-    ? savedPrefs.cycle
-    : 'auto',
-
+  aes: AESTHETICS.includes(savedPrefs.aes) ? savedPrefs.aes : 'Clean Girl',
+  occ: OCCASIONS.includes(savedPrefs.occ) ? savedPrefs.occ : 'Coffee date',
+  cycle: ['auto', 'day', 'night'].includes(savedPrefs.cycle) ? savedPrefs.cycle : 'auto',
   hair: {
     ...DEFAULT_HAIR,
     ...(savedPrefs.hair || {})
@@ -305,12 +243,7 @@ const save = () => writeStore('prefs', {
   hair: S.hair
 });
 
-
-// ==========================================
-// PERSONAL HAIR RECOMMENDATION ENGINE
-// ==========================================
-
-function getHairAdvice(hair, weather) {
+function getPersonalHairAdvice(hair, weather) {
   const { texture, length, density, frizz, styling } = hair;
   const { dew, wind, rain, feels } = weather;
   const advice = [];
@@ -322,20 +255,14 @@ function getHairAdvice(hair, weather) {
         : 'High humidity: use an anti-frizz serum and avoid excessive brushing.'
     );
   } else if (dew <= 8) {
-    advice.push(
-      'Low humidity: your hair may feel dry. Try a hydrating conditioner or lightweight hair oil.'
-    );
+    advice.push('Low humidity: your hair may feel dry. Try a hydrating conditioner or lightweight hair oil.');
   } else {
-    advice.push(
-      'Humidity is moderate: a lightweight leave-in product may be enough.'
-    );
+    advice.push('Humidity is moderate: a lightweight leave-in product may be enough.');
   }
 
   if (frizz === 'High') {
     advice.push('Frizz control: consider a smoothing cream or anti-frizz serum.');
-  }
-
-  if (frizz === 'Low') {
+  } else if (frizz === 'Low') {
     advice.push('Your hair has a low-frizz profile: keep products lightweight.');
   }
 
@@ -377,7 +304,6 @@ function getHairAdvice(hair, weather) {
   if (density === 'Fine') {
     advice.push('Fine hair: avoid heavy oils and creams that can flatten your roots.');
   }
-
   if (density === 'Thick') {
     advice.push('Thick hair: section your hair when styling and use products that provide control.');
   }
@@ -387,22 +313,12 @@ function getHairAdvice(hair, weather) {
   return advice;
 }
 
-
-// ==========================================
-// INITIALISE WEBSITE
-// ==========================================
-
 applyTheme(S.aes);
 applyDayNightMode(S.cycle);
 
 setInterval(() => {
   applyDayNightMode(S.cycle);
 }, 60 * 1000);
-
-
-// ==========================================
-// LOAD WEATHER DATA
-// ==========================================
 
 async function load(place) {
   say('Loading forecast…');
@@ -430,11 +346,6 @@ async function load(place) {
   }
 }
 
-
-// ==========================================
-// MAIN WEBSITE RENDERING
-// ==========================================
-
 function draw() {
   if (!S.w || !S.a || !S.place) return;
 
@@ -455,7 +366,6 @@ function draw() {
   const windMax = Math.max(...h.wind_speed_10m.slice(i, i + 12));
   const range = d.temperature_2m_max[0] - d.temperature_2m_min[0];
 
-  // WEATHER ADVICE
   const adv = advise({
     feels: c.apparent_temperature,
     dew: c.dew_point_2m,
@@ -468,7 +378,6 @@ function draw() {
     gender: S.gender
   });
 
-  // OUTFIT GENERATION
   const looks = buildLooks(
     {
       feels: c.apparent_temperature,
@@ -490,11 +399,9 @@ function draw() {
 
   const L = looks[S.look];
 
-  // AIR QUALITY
   const aq = Math.round(a.current.us_aqi ?? 0);
   const info = aqiInfo(aq);
 
-  // UV
   const uv = d.uv_index_max[0];
   const uvL =
     uv < 3 ? 'Low' :
@@ -502,14 +409,12 @@ function draw() {
     uv < 8 ? 'High' :
     'Very High';
 
-  // DATE
   const date = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
     month: 'long',
     day: 'numeric'
   });
 
-  // HELPERS
   const li = arr => arr.map(x => `<li>${esc(x)}</li>`).join('');
 
   const chips = (list, cur, attr) =>
@@ -528,25 +433,15 @@ function draw() {
       )
       .join('');
 
-  // SHOES
   const shoes =
     L.pieces.find(p => p.role === 'shoes') || {
       icon: adv.shoeIcon,
       name: adv.shoes
     };
 
-  // ACCESSORIES
   const extras = [
-    {
-      icon: shoes.icon,
-      name: 'Footwear',
-      text: shoes.name
-    },
-    {
-      icon: 'sock',
-      name: 'Socks & Hosiery',
-      text: adv.socks
-    },
+    { icon: shoes.icon, name: 'Footwear', text: shoes.name },
+    { icon: 'sock', name: 'Socks & Hosiery', text: adv.socks },
     ...adv.acc.map(x => ({
       icon: x.icon,
       name: NAMES[x.icon] || 'Accessory',
@@ -559,7 +454,6 @@ function draw() {
     }
   ];
 
-  // SEASON
   const ft = Math.round(c.apparent_temperature);
   const season =
     ft < 9 ? 'winter' :
@@ -567,7 +461,6 @@ function draw() {
     ft < 25 ? 'spring' :
     'summer';
 
-  // PINTEREST SEARCH
   const pinQ = [
     S.aes,
     S.occ,
@@ -580,27 +473,13 @@ function draw() {
     .join(' ');
 
   const pq = `${season} ${S.aes} outfit`;
-
-  const pinUrl =
-    'https://www.pinterest.com/search/pins/?q=' + encodeURIComponent(pinQ);
-
-  // ==========================================
-  // WEBSITE HTML
-  // ==========================================
+  const pinUrl = 'https://www.pinterest.com/search/pins/?q=' + encodeURIComponent(pinQ);
 
   $('#app').innerHTML = `
-
-  <!-- TODAY'S OUTFIT -->
-
   <section class="section-card" id="today">
-
     <div class="hero">
-
       <div class="copy">
-
-        <p class="date">
-          ${esc(date)}
-        </p>
+        <p class="date">${esc(date)}</p>
 
         <div class="weather-strip">
           <b>${Math.round(c.temperature_2m)}°C</b>
@@ -654,16 +533,9 @@ function draw() {
             <dd>${uvL}</dd>
           </div>
         </dl>
-
       </div>
 
-      <!-- OUTFIT VISUAL -->
-
-      <div
-        class="plate"
-        id="plate"
-        data-key="${esc(pq)}|${S.look}"
-      >
+      <div class="plate" id="plate" data-key="${esc(pq)}|${S.look}">
         ${L.pieces
           .map(
             p => `
@@ -675,16 +547,10 @@ function draw() {
           )
           .join('')}
       </div>
-
     </div>
-
   </section>
 
-
-  <!-- PIECES AND GEAR -->
-
   <section class="section-card" id="complete">
-
     <div class="section-header">
       <h3>Pieces &amp; Gear</h3>
       <span class="section-tag">Footwear · Hosiery · Weather</span>
@@ -703,21 +569,15 @@ function draw() {
         )
         .join('')}
     </div>
-
   </section>
 
-
-  <!-- AESTHETICS AND OCCASIONS -->
-
   <section class="section-card" id="style">
-
     <div class="section-header">
       <h3>Aesthetics &amp; Occasion</h3>
       <span class="section-tag">Theme · Fonts · Backdrop</span>
     </div>
 
     <div class="tuner-grid">
-
       <div class="tuner-group">
         <label>Aesthetics</label>
         <div class="chips" role="group" aria-label="Aesthetics">
@@ -731,25 +591,16 @@ function draw() {
           ${chips(OCCASIONS, S.occ, 'occ')}
         </div>
       </div>
-
     </div>
-
   </section>
 
-
-  <!-- BEAUTY AND AIR -->
-
   <section class="section-card" id="beauty">
-
     <div class="section-header">
       <h3>Beauty &amp; Air</h3>
       <span class="section-tag">Your Hair · Weather · Air Quality</span>
     </div>
 
-    <!-- HAIR PROFILE -->
-
     <div class="hair-profile">
-
       <div class="hair-profile-heading">
         <div>
           <span class="eyebrow">YOUR PERSONAL BEAUTY PROFILE</span>
@@ -760,18 +611,11 @@ function draw() {
       </div>
 
       <div class="hair-fields">
-
         <label>
           Hair texture
           <select data-hair="texture">
             ${['Straight', 'Wavy', 'Curly', 'Coily']
-              .map(
-                x => `
-              <option value="${x}" ${S.hair.texture === x ? 'selected' : ''}>
-                ${x}
-              </option>
-            `
-              )
+              .map(x => `<option value="${x}" ${S.hair.texture === x ? 'selected' : ''}>${x}</option>`)
               .join('')}
           </select>
         </label>
@@ -780,13 +624,7 @@ function draw() {
           Hair length
           <select data-hair="length">
             ${['Short', 'Medium', 'Long']
-              .map(
-                x => `
-              <option value="${x}" ${S.hair.length === x ? 'selected' : ''}>
-                ${x}
-              </option>
-            `
-              )
+              .map(x => `<option value="${x}" ${S.hair.length === x ? 'selected' : ''}>${x}</option>`)
               .join('')}
           </select>
         </label>
@@ -795,13 +633,7 @@ function draw() {
           Hair density
           <select data-hair="density">
             ${['Fine', 'Medium', 'Thick']
-              .map(
-                x => `
-              <option value="${x}" ${S.hair.density === x ? 'selected' : ''}>
-                ${x}
-              </option>
-            `
-              )
+              .map(x => `<option value="${x}" ${S.hair.density === x ? 'selected' : ''}>${x}</option>`)
               .join('')}
           </select>
         </label>
@@ -810,13 +642,7 @@ function draw() {
           Frizz level
           <select data-hair="frizz">
             ${['Low', 'Moderate', 'High']
-              .map(
-                x => `
-              <option value="${x}" ${S.hair.frizz === x ? 'selected' : ''}>
-                ${x}
-              </option>
-            `
-              )
+              .map(x => `<option value="${x}" ${S.hair.frizz === x ? 'selected' : ''}>${x}</option>`)
               .join('')}
           </select>
         </label>
@@ -825,25 +651,14 @@ function draw() {
           Preferred styling
           <select data-hair="styling">
             ${['Natural', 'Sleek', 'Voluminous', 'Low maintenance']
-              .map(
-                x => `
-              <option value="${x}" ${S.hair.styling === x ? 'selected' : ''}>
-                ${x}
-              </option>
-            `
-              )
+              .map(x => `<option value="${x}" ${S.hair.styling === x ? 'selected' : ''}>${x}</option>`)
               .join('')}
           </select>
         </label>
-
       </div>
-
     </div>
 
-    <!-- HAIR AND AIR QUALITY -->
-
     <div class="two">
-
       <div class="sub-panel">
         <h4>Hair Forecast &amp; Recommendations</h4>
         <p class="hair-weather-summary">
@@ -851,7 +666,7 @@ function draw() {
         </p>
         <ul class="hair-advice-list">
           ${li(
-            getHairAdvice(S.hair, {
+            getPersonalHairAdvice(S.hair, {
               dew: Number(c.dew_point_2m),
               wind: Number(c.wind_speed_10m),
               rain: Number(rain),
@@ -877,16 +692,10 @@ function draw() {
         <h4>Low-Impact Habits</h4>
         <ul>${li(AIR_TIPS)}</ul>
       </div>
-
     </div>
-
   </section>
 
-
-  <!-- FIVE DAY FORECAST -->
-
   <section class="section-card" id="week">
-
     <div class="section-header">
       <h3>5-Day Outlook</h3>
       <span class="section-tag">Forecast</span>
@@ -911,23 +720,14 @@ function draw() {
         )
         .join('')}
     </div>
-
   </section>
-
   `;
 
-  // LOAD OUTFIT PHOTO
   showPhoto(pq, S.look);
 }
 
-
-// ==========================================
-// BUTTON INTERACTIONS
-// ==========================================
-
 document.addEventListener('click', e => {
   const modeBtn = e.target.closest('.mode-btn');
-
   if (modeBtn && modeBtn.dataset.cycle) {
     S.cycle = modeBtn.dataset.cycle;
     save();
@@ -936,11 +736,25 @@ document.addEventListener('click', e => {
   }
 
   const b = e.target.closest('#app button');
-
   if (!b || !S.w) return;
 
   if (b.dataset.act) {
-    S.look = (S.look + (b.dataset.act === 'next' ? 1 : 2)) % 3;
+    const looks = buildLooks(
+      {
+        feels: S.w.current.apparent_temperature,
+        rain: Math.max(...S.w.hourly.precipitation_probability.slice(0, 12)),
+        wind: S.w.current.wind_speed_10m,
+        range: S.w.daily.temperature_2m_max[0] - S.w.daily.temperature_2m_min[0],
+        gender: S.gender
+      },
+      S.aes,
+      S.occ
+    );
+    const total = looks.length || 3;
+    const cur = S.look ?? 0;
+    S.look = b.dataset.act === 'next'
+      ? (cur + 1) % total
+      : (cur - 1 + total) % total;
   } else if (b.dataset.aes) {
     S.aes = b.dataset.aes;
     S.look = null;
@@ -957,33 +771,18 @@ document.addEventListener('click', e => {
   draw();
 });
 
-
-// ==========================================
-// HAIR PROFILE INTERACTIONS
-// ==========================================
-
 document.addEventListener('change', e => {
   const field = e.target.closest('[data-hair]');
   if (!field) return;
 
   const key = field.dataset.hair;
-
-  if (!Object.prototype.hasOwnProperty.call(DEFAULT_HAIR, key)) {
-    return;
-  }
+  if (!Object.prototype.hasOwnProperty.call(DEFAULT_HAIR, key)) return;
 
   S.hair[key] = field.value;
   save();
 
-  if (S.w) {
-    draw();
-  }
+  if (S.w) draw();
 });
-
-
-// ==========================================
-// CITY SEARCH
-// ==========================================
 
 const results = $('#results');
 
@@ -1033,11 +832,6 @@ $('#search').addEventListener('submit', async e => {
   }
 });
 
-
-// ==========================================
-// USE CURRENT LOCATION
-// ==========================================
-
 $('#locate').addEventListener('click', () => {
   if (!navigator.geolocation) {
     return say('Location unavailable. Search for a city instead.');
@@ -1054,13 +848,7 @@ $('#locate').addEventListener('click', () => {
   );
 });
 
-
-// ==========================================
-// RESTORE LAST SEARCHED LOCATION
-// ==========================================
-
 const savedPlace = readStore('place', null);
-
 if (savedPlace) {
   load(savedPlace);
 }
