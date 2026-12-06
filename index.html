@@ -17,65 +17,58 @@
 
 <body class="is-intro day-mode" data-theme="Clean Girl">
 
-  <!-- SINGLE-VIEW ONBOARDING -->
-  <section class="cover onboarding" id="onboarding">
-    <div class="onboarding-shell">
+  <!-- SINGLE-SCREEN INTRO -->
+  <section class="cover onboarding intro-sheet" id="onboarding">
+    <div class="onboarding-shell intro-shell">
 
       <div class="onboarding-topline">
         <span class="kicker">VOL. 01 · WEATHER-DRIVEN WARDROBE</span>
         <span>YOUR DAILY EDIT</span>
       </div>
 
-      <div id="onboarding-content" style="padding: 28px 0 8px; justify-content: flex-start;">
+      <div class="intro-body">
 
-        <!-- WEBSITE TITLE & DESCRIPTION -->
-        <div class="step-heading" style="max-width: 760px; margin-bottom: 32px;">
+        <header class="intro-hero">
           <p class="eyebrow">PERSONAL STYLE · HAIR CARE · LIVE FORECAST</p>
-          <h2 class="welcome-heading" style="font-size: clamp(38px, 6vw, 72px); margin: 12px 0 14px;">
-            STYLE MEETS <em>Weather</em>
-          </h2>
-          <p style="max-width: 62ch;">
-            An editorial wardrobe and beauty guide tailored to your forecast. Tell us your styling preference, aesthetic, hair texture, and city below to generate personalized outfits, layering advice, hair care, and air quality insights.
+          <h1 class="intro-title">STYLE MEETS <em>Weather</em></h1>
+          <p class="intro-desc">
+            Discover outfits, layering, hair care, and air-quality tips tailored to your aesthetic, styling preference, hair texture, and today's forecast. Choose your preferences below and enter your city to proceed.
           </p>
-        </div>
+        </header>
 
-        <!-- ALL QUESTIONS IN ONE VIEW -->
-        <div style="display: grid; gap: 32px;">
+        <div class="intro-questions">
 
-          <!-- 01. GENDER / STYLING -->
-          <div>
-            <p class="eyebrow" style="margin-bottom: 10px;">01 — STYLING SECTION</p>
-            <div class="choice-grid" id="gender-options">
-              <button type="button" class="choice-card is-selected" data-gender="female" style="min-height: 110px; padding: 16px;">
-                <span class="choice-title" style="font-size: 20px;">Female</span>
+          <section class="intro-block">
+            <p class="eyebrow intro-q-label">01 — STYLING PREFERENCE</p>
+            <div class="choice-grid intro-gender-grid" id="gender-options">
+              <button type="button" class="choice-card intro-choice is-selected" data-gender="female">
+                <span class="choice-title">Female</span>
                 <span class="choice-description">Feminine silhouettes &amp; footwear</span>
                 <span class="choice-check" aria-hidden="true">✓</span>
               </button>
 
-              <button type="button" class="choice-card" data-gender="male" style="min-height: 110px; padding: 16px;">
-                <span class="choice-title" style="font-size: 20px;">Male</span>
+              <button type="button" class="choice-card intro-choice" data-gender="male">
+                <span class="choice-title">Male</span>
                 <span class="choice-description">Masculine silhouettes &amp; footwear</span>
                 <span class="choice-check" aria-hidden="true">✓</span>
               </button>
 
-              <button type="button" class="choice-card" data-gender="neutral" style="min-height: 110px; padding: 16px;">
-                <span class="choice-title" style="font-size: 20px;">Neutral</span>
+              <button type="button" class="choice-card intro-choice" data-gender="neutral">
+                <span class="choice-title">Neutral</span>
                 <span class="choice-description">Gender-neutral &amp; versatile pieces</span>
                 <span class="choice-check" aria-hidden="true">✓</span>
               </button>
             </div>
-          </div>
+          </section>
 
-          <!-- 02. STYLE / AESTHETIC -->
-          <div>
-            <p class="eyebrow" style="margin-bottom: 10px;">02 — YOUR STYLE TYPE</p>
+          <section class="intro-block">
+            <p class="eyebrow intro-q-label">02 — YOUR STYLE AESTHETIC</p>
             <div class="aesthetic-grid" id="aesthetic-options"></div>
-          </div>
+          </section>
 
-          <!-- 03. HAIR TYPE -->
-          <div>
-            <p class="eyebrow" style="margin-bottom: 10px;">03 — YOUR HAIR TYPE</p>
-            <div class="aesthetic-grid" id="hair-options" style="grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+          <section class="intro-block">
+            <p class="eyebrow intro-q-label">03 — YOUR HAIR TYPE</p>
+            <div class="aesthetic-grid intro-hair-grid" id="hair-options">
               <button type="button" class="aesthetic-card" data-hair-texture="Straight">
                 <span class="aesthetic-number">01</span>
                 <span>Straight</span>
@@ -100,12 +93,11 @@
                 <span class="aesthetic-arrow" aria-hidden="true">✓</span>
               </button>
             </div>
-          </div>
+          </section>
 
-          <!-- 04. LOCATION & PROCEED -->
-          <div>
-            <p class="eyebrow" style="margin-bottom: 10px;">04 — YOUR LOCATION</p>
-            <div class="location-panel" style="max-width: 100%;">
+          <section class="intro-block">
+            <p class="eyebrow intro-q-label">04 — YOUR LOCATION</p>
+            <div class="location-panel intro-location-panel">
               <form id="search" role="search">
                 <label for="q">ENTER YOUR CITY TO PROCEED</label>
 
@@ -134,7 +126,7 @@
               <ul id="results" class="results" hidden></ul>
               <p id="status" role="status" aria-live="polite" hidden></p>
             </div>
-          </div>
+          </section>
 
         </div>
 
