@@ -10,9 +10,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Alex+Brush&family=Anton&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;0,6..96,800;1,6..96,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Great+Vibes&family=Italiana&family=Jost:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Cinzel:wght@500;600;700&family=Alex+Brush&family=Anton&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;0,6..96,800;1,6..96,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Great+Vibes&family=Italiana&family=Jost:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261208">
 </head>
 
 <body class="is-intro day-mode" data-theme="Clean Girl">
@@ -131,28 +131,47 @@
       <h1>STYLE <span class="script-inline">Meets</span> WEATHER</h1>
     </div>
 
-    <nav aria-label="Sections">
-      <a href="#today">The Edit</a>
-      <a href="#complete">Pieces</a>
-      <a href="#style">Aesthetics</a>
-      <a href="#beauty">Beauty &amp; Air</a>
-      <a href="#week">5-Day</a>
-    </nav>
+    <button type="button" class="menu-tab" id="menu-tab" aria-expanded="false" aria-controls="side-panel">
+      <span>Menu</span>
+    </button>
 
-    <div class="mode-switch" role="group" aria-label="Day or night mode">
-      <button type="button" class="mode-btn" data-cycle="auto" aria-pressed="true">Auto</button>
-      <button type="button" class="mode-btn" data-cycle="day" aria-pressed="false">Day</button>
-      <button type="button" class="mode-btn" data-cycle="night" aria-pressed="false">Night</button>
+    <div class="panel-scrim" id="panel-scrim" hidden></div>
+
+    <div class="topbar-panel" id="side-panel">
+      <div class="panel-head">
+        <p class="panel-title">Jump to</p>
+        <button type="button" class="panel-close" id="panel-close" aria-label="Close menu">&times;</button>
+      </div>
+
+      <nav aria-label="Sections">
+        <a href="#today">The Edit</a>
+        <a href="#complete">Pieces</a>
+        <a href="#style">Aesthetics</a>
+        <a href="#beauty">Beauty &amp; Air</a>
+        <a href="#week">5-Day</a>
+      </nav>
+
+      <div class="panel-block">
+        <p class="panel-title">Look</p>
+        <div class="mode-switch" role="group" aria-label="Day or night mode">
+          <button type="button" class="mode-btn" data-cycle="auto" aria-pressed="true">Auto</button>
+          <button type="button" class="mode-btn" data-cycle="day" aria-pressed="false">Day</button>
+          <button type="button" class="mode-btn" data-cycle="night" aria-pressed="false">Night</button>
+        </div>
+      </div>
+
+      <div class="panel-block">
+        <p class="panel-title">City</p>
+        <div class="finder" id="bar-finder"></div>
+      </div>
     </div>
-
-    <div class="finder" id="bar-finder"></div>
 
   </header>
 
   <main id="app" hidden></main>
 
-  <script type="module" src="onboarding.js"></script>
-  <script type="module" src="app.js"></script>
+  <script type="module" src="onboarding.js?v=20261208"></script>
+  <script type="module" src="app.js?v=20261208"></script>
 
 </body>
 </html>
