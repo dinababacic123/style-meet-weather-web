@@ -1673,3 +1673,329 @@ body.is-intro #status {
   .wizard-actions .onboarding-primary { width: 100%; }
   .wizard-skip { text-align: center; }
 }
+
+
+/* ==========================================================
+   THEME REVISIONS (override the earlier palettes)
+   ========================================================== */
+
+/* COQUETTE night: soft rose dusk instead of near-black */
+body[data-theme="Coquette"].night-mode {
+  --bg: #34202b;
+  --surface: #432a37;
+  --surface-alt: #553547;
+  --ink: #fff0f6;
+  --muted: #dbb4c6;
+  --accent: #f7a8c8;
+  --accent-ink: #34202b;
+  --script-color: #ffb3d1;
+  --border: rgba(255, 190, 220, 0.34);
+  --hairline: rgba(255, 190, 220, 0.2);
+  --wash-1: rgba(255, 160, 200, 0.06);
+  --wash-2: rgba(255, 160, 200, 0.14);
+}
+
+/* ALT: plum, silver and crimson, with a sharper display face */
+body[data-theme="Alt"] {
+  --font-display: 'Cinzel', Georgia, serif;
+  --font-script: 'Pinyon Script', cursive;
+  --font-body: 'Space Grotesk', sans-serif;
+  --display-track: 0.01em;
+  --script-color: #a3123f;
+}
+body[data-theme="Alt"].day-mode {
+  --bg: #e7e1ee;
+  --surface: #f6f2fa;
+  --surface-alt: #d5cbe2;
+  --accent: #4a1a63;
+  --accent-ink: #f6f2fa;
+  --script-color: #a3123f;
+  --wash-1: rgba(74, 26, 99, 0.05);
+  --wash-2: rgba(163, 18, 63, 0.10);
+}
+body[data-theme="Alt"].night-mode {
+  --bg: #1d1228;
+  --surface: #2a1a3a;
+  --surface-alt: #3a2551;
+  --ink: #f1eaf8;
+  --muted: #bda9d3;
+  --accent: #d9b8ff;
+  --accent-ink: #1d1228;
+  --script-color: #ff6b8f;
+  --border: rgba(217, 184, 255, 0.32);
+  --hairline: rgba(217, 184, 255, 0.2);
+  --wash-1: rgba(217, 184, 255, 0.05);
+  --wash-2: rgba(255, 107, 143, 0.12);
+}
+
+/* STREETWEAR: concrete, black and volt */
+body[data-theme="Streetwear"].day-mode {
+  --bg: #e5e5e0;
+  --surface: #f5f5f1;
+  --surface-alt: #d2d2ca;
+  --accent: #141414;
+  --accent-ink: #d7f23a;
+  --script-color: #5d6f00;
+  --wash-1: rgba(20, 20, 20, 0.04);
+  --wash-2: rgba(215, 242, 58, 0.22);
+}
+body[data-theme="Streetwear"].night-mode {
+  --bg: #121211;
+  --surface: #1c1c1a;
+  --surface-alt: #2a2a27;
+  --accent: #d7f23a;
+  --accent-ink: #121211;
+  --script-color: #d7f23a;
+  --wash-1: rgba(255, 255, 255, 0.03);
+  --wash-2: rgba(215, 242, 58, 0.10);
+}
+
+/* Y2K: baby blue, hot pink, chrome-lilac */
+body[data-theme="Y2K & Grunge"].day-mode {
+  --bg: #d9f1ff;
+  --surface: #f3faff;
+  --surface-alt: #bfe3f9;
+  --accent: #ff3fa4;
+  --accent-ink: #ffffff;
+  --script-color: #d6177f;
+  --wash-1: rgba(120, 200, 255, 0.16);
+  --wash-2: rgba(255, 63, 164, 0.16);
+}
+body[data-theme="Y2K & Grunge"].night-mode {
+  --bg: #1d1547;
+  --surface: #291c60;
+  --surface-alt: #372679;
+  --ink: #f4f0ff;
+  --muted: #bdb3ec;
+  --accent: #ff6ec7;
+  --accent-ink: #1d1547;
+  --script-color: #7df9ff;
+  --border: rgba(170, 160, 255, 0.4);
+  --hairline: rgba(170, 160, 255, 0.24);
+  --wash-1: rgba(125, 249, 255, 0.07);
+  --wash-2: rgba(255, 110, 199, 0.16);
+}
+
+/* OLD MONEY: cream, navy, camel and champagne gold */
+body[data-theme="Old Money"] {
+  --script-color: #8a6a2f;
+}
+body[data-theme="Old Money"].day-mode {
+  --bg: #eee8da;
+  --surface: #f8f4ea;
+  --surface-alt: #ddd2ba;
+  --accent: #1b2a4a;
+  --accent-ink: #f8f4ea;
+  --script-color: #8a6a2f;
+  --wash-1: rgba(27, 42, 74, 0.04);
+  --wash-2: rgba(138, 106, 47, 0.12);
+}
+body[data-theme="Old Money"].night-mode {
+  --bg: #121c2e;
+  --surface: #1a2740;
+  --surface-alt: #243556;
+  --ink: #f3ecdc;
+  --muted: #b3b5bf;
+  --accent: #d9bd7a;
+  --accent-ink: #121c2e;
+  --script-color: #d9bd7a;
+  --border: rgba(217, 189, 122, 0.32);
+  --hairline: rgba(217, 189, 122, 0.2);
+  --wash-1: rgba(217, 189, 122, 0.04);
+  --wash-2: rgba(217, 189, 122, 0.10);
+}
+
+/* TECHWEAR: concrete and graphite with signal orange */
+body[data-theme="Techwear"] {
+  --script-color: #d4490a;
+}
+body[data-theme="Techwear"].day-mode {
+  --bg: #d8dbdd;
+  --surface: #ebedee;
+  --surface-alt: #c2c7ca;
+  --accent: #1c2226;
+  --accent-ink: #ebedee;
+  --script-color: #d4490a;
+  --wash-1: rgba(28, 34, 38, 0.05);
+  --wash-2: rgba(212, 73, 10, 0.10);
+}
+body[data-theme="Techwear"].night-mode {
+  --bg: #0f1315;
+  --surface: #171d20;
+  --surface-alt: #222a2e;
+  --accent: #ff6a2b;
+  --accent-ink: #0f1315;
+  --script-color: #ff7a3d;
+  --wash-2: rgba(255, 106, 43, 0.10);
+}
+
+/* ==========================================================
+   CLEARER SECTIONS (all screen sizes)
+   ========================================================== */
+
+#app { gap: 36px; }
+
+.section-card {
+  border-top: 6px solid var(--script-color);
+  scroll-margin-top: 64px;
+}
+.section-card:nth-child(even) {
+  background: color-mix(in srgb, var(--surface-alt) 45%, var(--surface));
+}
+
+.section-header { border-bottom: 2px solid var(--hairline); }
+
+.section-tag {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--script-color) 14%, transparent);
+}
+
+.sub-panel {
+  background: color-mix(in srgb, var(--surface-alt) 60%, var(--surface));
+  border: 1px solid var(--hairline);
+  border-left: 4px solid var(--script-color);
+  padding: clamp(16px, 3vw, 26px);
+}
+
+.hair-profile {
+  border: 1.5px solid var(--script-color);
+  background: color-mix(in srgb, var(--script-color) 7%, var(--surface));
+}
+
+.tiles article { border: 1px solid var(--hairline); }
+
+/* ==========================================================
+   SIDE MENU
+   ========================================================== */
+
+.topbar-panel { display: contents; }
+.menu-tab,
+.panel-close,
+.panel-head,
+.panel-block > .panel-title,
+.panel-scrim { display: none; }
+
+@media (max-width: 900px) {
+
+  .topbar {
+    flex-wrap: nowrap;
+    padding: 8px 14px;
+    gap: 10px;
+  }
+  .brand-wrap .kicker { display: none; }
+  .brand-wrap h1 { font-size: 1.02rem; }
+  .brand-wrap .script-inline { font-size: 1.35rem; }
+
+  .section-card { scroll-margin-top: 52px; }
+  #app { gap: 26px; }
+
+  /* side tab on the right edge */
+  .menu-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    right: 0;
+    top: 38%;
+    z-index: 3;
+    min-height: 0;
+    padding: 18px 9px;
+    border: 0;
+    border-radius: 12px 0 0 12px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    writing-mode: vertical-rl;
+    box-shadow: -4px 6px 18px rgba(0, 0, 0, 0.22);
+    cursor: pointer;
+  }
+  body.menu-open .menu-tab { display: none; }
+
+  .panel-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: rgba(0, 0, 0, 0.45);
+  }
+  .panel-scrim[hidden] { display: none; }
+
+  .topbar-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    width: min(86vw, 340px);
+    padding: 18px 20px 28px;
+    overflow-y: auto;
+    background: var(--surface);
+    border-left: 1.5px solid var(--border);
+    box-shadow: -10px 0 40px rgba(0, 0, 0, 0.25);
+    transform: translateX(105%);
+    visibility: hidden;
+    transition: transform 0.28s ease, visibility 0s linear 0.28s;
+  }
+  body.menu-open .topbar-panel {
+    transform: none;
+    visibility: visible;
+    transition: transform 0.28s ease;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-title,
+  .panel-block > .panel-title {
+    display: block;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .panel-head .panel-title { margin: 0; }
+  .panel-close {
+    display: block;
+    min-height: 40px;
+    min-width: 40px;
+    padding: 0;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--ink);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .topbar-panel nav {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+  }
+  .topbar-panel nav a {
+    padding: 15px 4px;
+    font-size: 1rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .topbar-panel .mode-switch { display: flex; }
+  .topbar-panel .mode-btn { flex: 1; min-height: 40px; }
+
+  .topbar-panel .finder { flex: none; max-width: none; }
+  .topbar-panel .results { position: static; margin-top: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar-panel { transition: none; }
+}
