@@ -1999,3 +1999,21 @@ body[data-theme="Techwear"].night-mode {
 @media (prefers-reduced-motion: reduce) {
   .topbar-panel { transition: none; }
 }
+
+
+/* Location step: make the city list and messages easy to see on phones */
+body.is-intro #status {
+  font: 600 14px/1.4 var(--font-clear);
+  color: #8a2f45;
+  margin-top: 12px;
+}
+body.is-intro .results {
+  border: 1.5px solid #171715;
+}
+body.is-intro .results li + li { border-top: 1px solid #e6e2da; }
+body.is-intro .results button {
+  min-height: 48px;
+  padding: 12px 14px;
+  font: 500 15px var(--font-clear);
+}
+body.is-intro .results .none { padding: 12px 14px; color: #5f5b54; font: 400 14px var(--font-clear); }
