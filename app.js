@@ -80,6 +80,10 @@ function enterApp() {
   if (latestPrefs.gender) {
     S.gender = normalizeGender(latestPrefs.gender);
   }
+  S.hairSkipped = !!latestPrefs.hairSkipped;
+  if (latestPrefs.hair) {
+    S.hair = { ...DEFAULT_HAIR, ...latestPrefs.hair };
+  }
 
   const searchEl = $('#search');
   const resultsEl = $('#results');
@@ -227,6 +231,7 @@ const S = {
   look: null,
   gender: normalizeGender(savedPrefs.gender),
   aes: AESTHETICS.includes(savedPrefs.aes) ? savedPrefs.aes : 'Clean Girl',
+  hairSkipped: !!savedPrefs.hairSkipped,
   occ: OCCASIONS.includes(savedPrefs.occ) ? savedPrefs.occ : 'Coffee date',
   cycle: ['auto', 'day', 'night'].includes(savedPrefs.cycle) ? savedPrefs.cycle : 'auto',
   hair: {
@@ -240,6 +245,7 @@ const save = () => writeStore('prefs', {
   aes: S.aes,
   occ: S.occ,
   cycle: S.cycle,
+  hairSkipped: S.hairSkipped,
   hair: S.hair
 });
 
@@ -666,12 +672,14 @@ function draw() {
         </p>
         <ul class="hair-advice-list">
           ${li(
-            getPersonalHairAdvice(S.hair, {
-              dew: Number(c.dew_point_2m),
-              wind: Number(c.wind_speed_10m),
-              rain: Number(rain),
-              feels: Number(c.apparent_temperature)
-            })
+            S.hairSkipped
+              ? adv.hair
+              : getPersonalHairAdvice(S.hair, {
+                  dew: Number(c.dew_point_2m),
+                  wind: Number(c.wind_speed_10m),
+                  rain: Number(rain),
+                  feels: Number(c.apparent_temperature)
+                })
           )}
         </ul>
       </div>
@@ -779,6 +787,7 @@ document.addEventListener('change', e => {
   if (!Object.prototype.hasOwnProperty.call(DEFAULT_HAIR, key)) return;
 
   S.hair[key] = field.value;
+  S.hairSkipped = false;
   save();
 
   if (S.w) draw();
@@ -847,6 +856,10 @@ $('#locate').addEventListener('click', () => {
     () => say('Location blocked. Search for a city instead.')
   );
 });
+
+if (new URLSearchParams(location.search).has('intro')) {
+  try { localStorage.removeItem('place'); } catch {}
+}
 
 const savedPlace = readStore('place', null);
 if (savedPlace) {
