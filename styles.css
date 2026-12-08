@@ -1513,3 +1513,163 @@ body.is-intro #status {
     gap: 8px;
   }
 }
+
+/* ================= STEP-BY-STEP INTRO (one question per screen) ================= */
+
+:root {
+  --font-clear: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* All onboarding text uses one clear font, whatever the aesthetic theme is */
+#onboarding,
+#onboarding button,
+#onboarding input {
+  font-family: var(--font-clear);
+}
+
+.intro-shell { min-height: min(720px, calc(100dvh - 32px)); }
+
+.wizard-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+}
+
+.wizard-back,
+.wizard-skip {
+  border: 0;
+  background: none;
+  color: #5f5b54;
+  font: 500 14px/1 var(--font-clear);
+  cursor: pointer;
+  padding: 8px 0;
+}
+.wizard-back:hover,
+.wizard-skip:hover { color: #171715; text-decoration: underline; }
+
+.wizard-progress {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+}
+.wizard-progress li {
+  width: 28px;
+  height: 3px;
+  background: #dedad2;
+  transition: background 0.25s;
+}
+.wizard-progress li.is-done,
+.wizard-progress li.is-current { background: #171715; }
+.wizard-progress li.is-current { background: #b55d76; }
+
+.wizard {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px 0 8px;
+}
+
+.wizard-step { display: none; max-width: 760px; }
+.wizard-step.is-active { display: block; }
+
+.wizard-brand {
+  font: 500 clamp(44px, 9vw, 96px) / 0.98 'Bodoni Moda', Georgia, serif;
+  letter-spacing: -0.04em;
+  margin: 0 0 20px;
+  outline: none;
+}
+.wizard-brand em { color: #b55d76; font-style: italic; }
+
+.wizard-lede {
+  max-width: 46ch;
+  margin: 0 0 32px;
+  color: #3f3c37;
+  font: 400 clamp(17px, 2.2vw, 21px) / 1.55 var(--font-clear);
+  letter-spacing: 0;
+}
+
+.wizard-q {
+  margin: 0 0 8px;
+  font: 600 clamp(28px, 4.6vw, 44px) / 1.1 var(--font-clear);
+  letter-spacing: -0.02em;
+  color: #171715;
+  outline: none;
+}
+
+.wizard-hint {
+  margin: 0 0 24px;
+  color: #5f5b54;
+  font: 400 16px/1.5 var(--font-clear);
+  letter-spacing: 0;
+}
+
+.wizard-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.onboarding-primary:disabled {
+  background: #c9c5bc;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Clear fonts inside the question cards */
+#onboarding .choice-title { font: 600 22px var(--font-clear); letter-spacing: -0.01em; }
+#onboarding .choice-description { font: 400 14px/1.5 var(--font-clear); letter-spacing: 0; color: #5f5b54; }
+#onboarding .aesthetic-card { font: 500 15px var(--font-clear); letter-spacing: 0; }
+#onboarding .location-panel label { font: 600 13px var(--font-clear); letter-spacing: 0; }
+#onboarding .location-input-row input { font: 400 16px var(--font-clear); }
+#onboarding .onboarding-primary,
+#onboarding .location-detect { font: 600 14px var(--font-clear); letter-spacing: 0.02em; text-transform: none; }
+#onboarding .location-divider { font: 500 13px var(--font-clear); text-transform: none; }
+.intro-choice { min-height: 130px; }
+
+#onboarding button:focus-visible,
+#onboarding input:focus-visible { outline: 2px solid #171715; outline-offset: 2px; }
+
+/* ================= CLEARER TEXT ON THE RESULTS PAGE =================
+   Headlines keep the aesthetic's display/script fonts; explanations use one readable font. */
+.blurb,
+.pieces,
+.date,
+.weather-strip,
+.layer-badge,
+.match,
+.stats dt,
+.stats dd,
+.tiles article p,
+.tiles article h4,
+.hair-profile p,
+.hair-profile label,
+.hair-weather-summary,
+.hair-advice-list li,
+.sub-panel p,
+.sub-panel li,
+.week span {
+  font-family: var(--font-clear);
+  letter-spacing: 0;
+}
+.blurb { font-size: 1.05rem; line-height: 1.65; }
+.pieces { font-size: 1rem; line-height: 1.6; }
+.hair-advice-list li,
+.sub-panel li { line-height: 1.6; }
+
+@media (prefers-reduced-motion: reduce) {
+  .wizard-progress li { transition: none; }
+}
+
+@media (max-width: 700px) {
+  .intro-shell { min-height: calc(100dvh - 24px); }
+  .wizard-actions { flex-direction: column; align-items: stretch; }
+  .wizard-actions .onboarding-primary { width: 100%; }
+  .wizard-skip { text-align: center; }
+}
