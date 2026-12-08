@@ -345,6 +345,7 @@ async function load(place) {
     S.look = null;
 
     writeStore('place', place);
+    writeStore('onboardedV2', true);
     say('');
     enterApp();
   } catch (e) {
@@ -862,6 +863,7 @@ if (new URLSearchParams(location.search).has('intro')) {
 }
 
 const savedPlace = readStore('place', null);
-if (savedPlace) {
+// Only skip the intro for people who already finished the new step-by-step onboarding
+if (savedPlace && readStore('onboardedV2', false)) {
   load(savedPlace);
 }
