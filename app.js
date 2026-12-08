@@ -614,7 +614,6 @@ function draw() {
           <h4>My Hair Profile</h4>
           <p>Personalise your hair recommendations.</p>
         </div>
-        <span class="hair-symbol" aria-hidden="true">✳</span>
       </div>
 
       <div class="hair-fields">
@@ -867,3 +866,31 @@ const savedPlace = readStore('place', null);
 if (savedPlace && readStore('onboardedV2', false)) {
   load(savedPlace);
 }
+
+/* ---------- side menu (phones) ---------- */
+(() => {
+  const tab = document.getElementById('menu-tab');
+  const scrim = document.getElementById('panel-scrim');
+  const panel = document.getElementById('side-panel');
+  if (!tab || !scrim || !panel) return;
+
+  const setMenu = open => {
+    document.body.classList.toggle('menu-open', open);
+    tab.setAttribute('aria-expanded', String(open));
+    scrim.hidden = !open;
+  };
+
+  tab.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  scrim.addEventListener('click', () => setMenu(false));
+  document.getElementById('panel-close').addEventListener('click', () => setMenu(false));
+  panel.querySelector('nav').addEventListener('click', e => {
+    if (e.target.closest('a')) setMenu(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') setMenu(false);
+  });
+  // close the drawer after a city is picked
+  document.getElementById('results')?.addEventListener('click', e => {
+    if (e.target.closest('button')) setMenu(false);
+  });
+})();
