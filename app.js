@@ -490,18 +490,31 @@ function draw() {
 
   $('#app').innerHTML = `
   <section class="section-card" id="today">
+
+    <div class="home-top">
+      <p class="date">${esc(date)}</p>
+      <p class="conditions">
+        <b>${Math.round(c.temperature_2m)}°C</b>, feels ${Math.round(c.apparent_temperature)}°
+        <span aria-hidden="true">·</span> ${esc(place.name)}
+        <span aria-hidden="true">·</span> ${cond(c.weather_code)}
+      </p>
+      <p class="conditions conditions-sub">
+        Rain ${rain}% <span aria-hidden="true">·</span>
+        Wind ${Math.round(c.wind_speed_10m)} km/h <span aria-hidden="true">·</span>
+        UV ${uvL}
+      </p>
+    </div>
+
+    <div class="occasion-bar">
+      <span class="occasion-label">What&rsquo;s the occasion?</span>
+      <div class="chips" role="group" aria-label="Occasion">
+        ${chips(OCCASIONS, S.occ, 'occ')}
+      </div>
+    </div>
+
     <div class="hero">
       <div class="copy">
-        <p class="date">${esc(date)}</p>
-
-        <div class="weather-strip">
-          <b>${Math.round(c.temperature_2m)}°C</b>
-          <span>Feels ${Math.round(c.apparent_temperature)}°</span>
-          <span>·</span>
-          <span>${esc(place.name)}</span>
-          <span>·</span>
-          <span>${cond(c.weather_code)}</span>
-        </div>
+        <p class="eyebrow outfit-label">Today&rsquo;s outfit</p>
 
         <div class="hero-headline">
           <h2>${esc(L.title)}</h2>
@@ -512,15 +525,26 @@ function draw() {
 
         <div class="layer-badge">${esc(adv.layers)}</div>
 
-        <p class="pieces">
-          ${L.pieces.map(p => esc(p.name)).join(' · ')}
-        </p>
-
         <div class="pager">
           <button type="button" data-act="prev" aria-label="Previous look">‹</button>
           <span>0${S.look + 1} / 0${looks.length}</span>
           <button type="button" data-act="next" aria-label="Next look">›</button>
           <span class="match">${esc(S.occ)} · ${L.score}% match</span>
+        </div>
+      </div>
+
+      <div class="plate-col">
+        <div class="plate" id="plate" data-key="${esc(pq)}|${S.look}">
+          ${L.pieces
+            .map(
+              p => `
+            <figure>
+              ${icon(p.icon)}
+              <figcaption>${esc(p.name)}</figcaption>
+            </figure>
+          `
+            )
+            .join('')}
         </div>
 
         <a
@@ -531,31 +555,24 @@ function draw() {
         >
           Pinterest Inspiration ↗
         </a>
+      </div>
+    </div>
 
-        <dl class="stats">
-          <div>
-            <dt>Rain</dt>
-            <dd>${rain}%</dd>
-          </div>
-          <div>
-            <dt>Wind</dt>
-            <dd>${Math.round(c.wind_speed_10m)} km/h</dd>
-          </div>
-          <div>
-            <dt>UV</dt>
-            <dd>${uvL}</dd>
-          </div>
-        </dl>
+    <div class="home-gear">
+      <div class="section-header">
+        <h3>Gear</h3>
+        <span class="section-tag">Footwear · Hosiery · Weather</span>
       </div>
 
-      <div class="plate" id="plate" data-key="${esc(pq)}|${S.look}">
-        ${L.pieces
+      <div class="tiles">
+        ${extras
           .map(
-            p => `
-          <figure>
-            ${icon(p.icon)}
-            <figcaption>${esc(p.name)}</figcaption>
-          </figure>
+            x => `
+          <article>
+            ${icon(x.icon)}
+            <h4>${esc(x.name)}</h4>
+            ${x.text ? `<p>${esc(x.text)}</p>` : ''}
+          </article>
         `
           )
           .join('')}
@@ -563,54 +580,21 @@ function draw() {
     </div>
   </section>
 
-  <section class="section-card" id="complete">
-    <div class="section-header">
-      <h3>Pieces &amp; Gear</h3>
-      <span class="section-tag">Footwear · Hosiery · Weather</span>
-    </div>
-
-    <div class="tiles">
-      ${extras
-        .map(
-          x => `
-        <article>
-          ${icon(x.icon)}
-          <h4>${esc(x.name)}</h4>
-          ${x.text ? `<p>${esc(x.text)}</p>` : ''}
-        </article>
-      `
-        )
-        .join('')}
-    </div>
-  </section>
-
   <section class="section-card" id="style">
     <div class="section-header">
-      <h3>Aesthetics &amp; Occasion</h3>
-      <span class="section-tag">Theme · Fonts · Backdrop</span>
+      <h3>Aesthetics</h3>
+      <span class="section-tag">Theme · Fonts · Colours</span>
     </div>
 
-    <div class="tuner-grid">
-      <div class="tuner-group">
-        <label>Aesthetics</label>
-        <div class="chips" role="group" aria-label="Aesthetics">
-          ${chips(AESTHETICS, S.aes, 'aes')}
-        </div>
-      </div>
-
-      <div class="tuner-group">
-        <label>Occasion</label>
-        <div class="chips" role="group" aria-label="Occasion">
-          ${chips(OCCASIONS, S.occ, 'occ')}
-        </div>
-      </div>
+    <div class="chips" role="group" aria-label="Aesthetics">
+      ${chips(AESTHETICS, S.aes, 'aes')}
     </div>
   </section>
 
   <section class="section-card" id="beauty">
     <div class="section-header">
-      <h3>Beauty &amp; Air</h3>
-      <span class="section-tag">Your Hair · Weather · Air Quality</span>
+      <h3>Beauty</h3>
+      <span class="section-tag">Your Hair · Weather</span>
     </div>
 
     <div class="hair-profile">
@@ -670,26 +654,34 @@ function draw() {
       </div>
     </div>
 
-    <div class="two">
-      <div class="sub-panel">
-        <h4>Hair Forecast &amp; Recommendations</h4>
-        <p class="hair-weather-summary">
-          Based on your hair profile and today's weather.
-        </p>
-        <ul class="hair-advice-list">
-          ${li(
-            S.hairSkipped
-              ? adv.hair
-              : getPersonalHairAdvice(S.hair, {
-                  dew: Number(c.dew_point_2m),
-                  wind: Number(c.wind_speed_10m),
-                  rain: Number(rain),
-                  feels: Number(c.apparent_temperature)
-                })
-          )}
-        </ul>
-      </div>
 
+    <div class="sub-panel">
+      <h4>Hair Forecast &amp; Recommendations</h4>
+      <p class="hair-weather-summary">
+        Based on your hair profile and today's weather.
+      </p>
+      <ul class="hair-advice-list">
+        ${li(
+          S.hairSkipped
+            ? adv.hair
+            : getPersonalHairAdvice(S.hair, {
+                dew: Number(c.dew_point_2m),
+                wind: Number(c.wind_speed_10m),
+                rain: Number(rain),
+                feels: Number(c.apparent_temperature)
+              })
+        )}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section-card" id="air">
+    <div class="section-header">
+      <h3>Air Quality</h3>
+      <span class="section-tag">Today · Low-Impact Habits</span>
+    </div>
+
+    <div class="two">
       <div class="sub-panel">
         <h4>Air Quality</h4>
         <p class="aqi">
@@ -703,6 +695,9 @@ function draw() {
           · O₃ ${a.current.ozone}
           · NO₂ ${a.current.nitrogen_dioxide} µg/m³
         </p>
+      </div>
+
+      <div class="sub-panel">
         <h4>Low-Impact Habits</h4>
         <ul>${li(AIR_TIPS)}</ul>
       </div>
