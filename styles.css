@@ -2017,3 +2017,57 @@ body.is-intro .results button {
   font: 500 15px var(--font-clear);
 }
 body.is-intro .results .none { padding: 12px 14px; color: #5f5b54; font: 400 14px var(--font-clear); }
+
+
+/* ==========================================================
+   HOME LAYOUT
+   ========================================================== */
+
+.home-top { margin-bottom: 18px; }
+.home-top .date { margin-bottom: 6px; }
+
+.conditions {
+  margin: 0;
+  font: 500 0.9rem/1.5 var(--font-clear);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.conditions b { font-weight: 700; }
+.conditions-sub { color: var(--muted); font-size: 0.84rem; }
+
+.occasion-bar {
+  display: grid;
+  gap: 10px;
+  margin-bottom: clamp(22px, 4vw, 34px);
+  padding: 14px 16px;
+  background: var(--surface-alt);
+  border: 1px solid var(--hairline);
+  border-left: 4px solid var(--script-color);
+}
+.occasion-label {
+  font: 700 0.72rem/1 var(--font-clear);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.outfit-label { margin-bottom: 8px; }
+
+.plate-col { display: grid; gap: 14px; align-content: start; }
+.plate-col .pin { margin-top: 0; justify-self: start; }
+
+.home-gear {
+  margin-top: clamp(28px, 5vw, 44px);
+  padding-top: clamp(20px, 3vw, 28px);
+  border-top: 2px solid var(--hairline);
+}
+
+#beauty .sub-panel { margin-top: 18px; }
+
+@media (max-width: 700px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tiles article { padding: 14px 12px; }
+  .tiles article h4 { font-size: 0.95rem; }
+  .tiles article p { font-size: 0.85rem; }
+}
