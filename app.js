@@ -432,14 +432,38 @@ function closePinboardModal() {
   if (modal) modal.hidden = true;
 }
 
-/* ================= AI MULTI-DAY OUTFIT & PACKING PLANNER ================= */
-
-const AI_PLANNER_ENDPOINT = '';
+/* ================= MULTI-DAY OUTFIT & PACKING PLANNER ================= */
 
 let plannerDays = 3;
+let plannerOccasions = new Set(['Coffee date', 'Casual walk', 'Evening out']);
 let plannerController = null;
 let plannerRunning = false;
 let plannerHasActivePlan = false;
+
+function renderPlannerOccasionChips() {
+  const container = $('#planner-occasion-chips');
+  if (!container) return;
+
+  container.innerHTML = OCCASIONS.map(occ => `
+    <button
+      type="button"
+      class="chip planner-occ-btn"
+      data-planner-occ="${esc(occ)}"
+      aria-pressed="${plannerOccasions.has(occ)}"
+    >
+      ${esc(occ)}
+    </button>
+  `).join('');
+}
+
+function updatePlannerDaysReadout(val) {
+  const n = Math.min(10, Math.max(1, Number(val) || 3));
+  plannerDays = n;
+  const readout = $('#planner-days-readout');
+  if (readout) {
+    readout.textContent = n === 1 ? '1 day' : `${n} days`;
+  }
+}
 
 function setPlannerUiState({ running, hasPlan }) {
   plannerRunning = running;
@@ -479,13 +503,14 @@ function stopPlanner() {
   plannerHasActivePlan = false;
   setPlannerUiState({ running: false, hasPlan: false });
   if (output) output.innerHTML = '';
-  if (status) status.textContent = 'Plan stopped. Choose 1–5 days to generate a new plan.';
+  if (status) status.textContent = 'Plan cleared. Adjust days or occasions and generate a new plan.';
 }
 
 function buildDayEntries(daysCount) {
   const d = S.w?.daily;
   const h = S.w?.hourly;
   const entries = [];
+  const selectedOccList = plannerOccasions.size ? [...plannerOccasions] : [S.occ];
 
   for (let i = 0; i < daysCount; i++) {
     const isoDate = d?.time?.[i];
@@ -500,13 +525,13 @@ function buildDayEntries(daysCount) {
     const maxT = d?.temperature_2m_max?.[i] ?? S.w?.current?.temperature_2m ?? 16;
     const minT = d?.temperature_2m_min?.[i] ?? S.w?.current?.apparent_temperature ?? 9;
     const feels = Math.round((Number(maxT) + Number(minT)) / 2);
-    const rain = h?.precipitation_probability
+    const rain = h?.precipitation_probability && h.precipitation_probability.length > i * 24
       ? Math.max(...h.precipitation_probability.slice(i * 24, i * 24 + 12))
       : 15;
     const wind = Number(S.w?.current?.wind_speed_10m ?? 10);
     const range = Math.max(0, Math.round(Number(maxT) - Number(minT)));
 
-    const occ = OCCASIONS[i % OCCASIONS.length];
+    const occ = selectedOccList[i % selectedOccList.length];
     const looks = buildLooks(
       { feels, rain, wind, range, gender: S.gender },
       S.aes,
@@ -581,12 +606,17 @@ function renderPackingBlock(packing) {
   `;
 }
 
-async function runAiPlanner() {
+async function runPlanner() {
   if (plannerRunning) return;
 
   const output = $('#planner-output');
   const status = $('#planner-status');
   if (!output || !status) return;
+
+  if (!plannerOccasions.size) {
+    plannerOccasions.add(S.occ);
+    renderPlannerOccasionChips();
+  }
 
   plannerController = new AbortController();
   const signal = plannerController.signal;
@@ -603,26 +633,11 @@ async function runAiPlanner() {
   output.appendChild(daysGrid);
 
   try {
-    if (AI_PLANNER_ENDPOINT) {
-      await fetch(AI_PLANNER_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          days: plannerDays,
-          gender: S.gender,
-          aesthetic: S.aes,
-          place: S.place?.name,
-          entries: dayEntries
-        }),
-        signal
-      });
-    }
-
     for (const entry of dayEntries) {
       if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
 
       await new Promise((resolve, reject) => {
-        const timer = setTimeout(resolve, 220);
+        const timer = setTimeout(resolve, 160);
         signal.addEventListener('abort', () => {
           clearTimeout(timer);
           reject(new DOMException('Aborted', 'AbortError'));
@@ -651,7 +666,7 @@ async function runAiPlanner() {
     output.appendChild(packWrap.firstElementChild);
 
     setPlannerUiState({ running: false, hasPlan: true });
-    status.textContent = `${plannerDays}-day outfit & packing plan ready for ${genderLabel(S.gender)} (${S.aes}).`;
+    status.textContent = `${plannerDays}-day outfit & packing plan ready (${genderLabel(S.gender)} · ${S.aes}).`;
   } catch (err) {
     if (err.name === 'AbortError') {
       stopPlanner();
@@ -772,6 +787,7 @@ function getPersonalHairAdvice(hair, weather) {
 
 applyTheme(S.aes);
 applyDayNightMode(S.cycle);
+renderPlannerOccasionChips();
 
 setInterval(() => {
   applyDayNightMode(S.cycle);
@@ -785,7 +801,7 @@ async function load(place) {
 
     [S.w, S.a] = await Promise.all([
       getJson(
-        `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,dew_point_2m,wind_speed_10m,weather_code&hourly=precipitation_probability,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,uv_index_max,weather_code&timezone=auto&forecast_days=5`
+        `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}&current=temperature_2m,apparent_temperature,dew_point_2m,wind_speed_10m,weather_code&hourly=precipitation_probability,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,uv_index_max,weather_code&timezone=auto&forecast_days=10`
       ),
       getJson(
         `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${la}&longitude=${lo}&current=us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide&timezone=auto`
@@ -937,6 +953,8 @@ function draw() {
   const pq = `${gTerm} ${season} ${S.aes} outfit`;
   const pinUrl = 'https://www.pinterest.com/search/pins/?q=' + encodeURIComponent(pinQ);
 
+  const fiveDay = d.time.slice(0, 5);
+
   $('#app').innerHTML = `
   <section class="section-card" id="today">
 
@@ -1035,7 +1053,7 @@ function draw() {
 
   <section class="section-card" id="style">
     <div class="section-header">
-      <h3>Aesthetics &amp; Gender</h3>
+      <h3>Clothing Options</h3>
     </div>
 
     <div class="gender-tuner">
@@ -1063,7 +1081,7 @@ function draw() {
 
   <section class="section-card" id="beauty">
     <div class="section-header">
-      <h3>Beauty</h3>
+      <h3>Hair Profile</h3>
     </div>
 
     <div class="hair-profile">
@@ -1168,11 +1186,11 @@ function draw() {
 
   <section class="section-card" id="week">
     <div class="section-header">
-      <h3>5-Day Outlook</h3>
+      <h3>5-Day Insight</h3>
     </div>
 
     <div class="week">
-      ${d.time
+      ${fiveDay
         .map(
           (t, k) => `
         <div>
@@ -1196,6 +1214,12 @@ function draw() {
   showPhoto(pq, S.look);
 }
 
+document.addEventListener('input', e => {
+  if (e.target.id === 'planner-days-slider') {
+    updatePlannerDaysReadout(e.target.value);
+  }
+});
+
 document.addEventListener('click', e => {
   const modeBtn = e.target.closest('.mode-btn');
   if (modeBtn && modeBtn.dataset.cycle) {
@@ -1212,6 +1236,7 @@ document.addEventListener('click', e => {
     if (tab) tab.setAttribute('aria-expanded', 'false');
     if (scrim) scrim.hidden = true;
 
+    renderPlannerOccasionChips();
     const modal = $('#planner-modal');
     if (modal) modal.hidden = false;
     return;
@@ -1223,17 +1248,22 @@ document.addEventListener('click', e => {
     return;
   }
 
-  const dayBtn = e.target.closest('.planner-day-btn');
-  if (dayBtn && dayBtn.dataset.days) {
-    plannerDays = Number(dayBtn.dataset.days) || 3;
-    document.querySelectorAll('.planner-day-btn').forEach(btn => {
-      btn.setAttribute('aria-pressed', String(Number(btn.dataset.days) === plannerDays));
-    });
+  const plannerOccBtn = e.target.closest('.planner-occ-btn');
+  if (plannerOccBtn && plannerOccBtn.dataset.plannerOcc) {
+    const occ = plannerOccBtn.dataset.plannerOcc;
+    if (plannerOccasions.has(occ)) {
+      if (plannerOccasions.size > 1) {
+        plannerOccasions.delete(occ);
+      }
+    } else {
+      plannerOccasions.add(occ);
+    }
+    renderPlannerOccasionChips();
     return;
   }
 
   if (e.target.closest('#run-planner-btn')) {
-    runAiPlanner();
+    runPlanner();
     return;
   }
 
