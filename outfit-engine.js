@@ -24,7 +24,11 @@ export const OCCASIONS = [
   'Coffee date',
   'Office',
   'Casual walk',
-  'Evening out'
+  'Evening out',
+  'University / Study',
+  'Brunch',
+  'Gym / Errands',
+  'Travel'
 ];
 
 const DEFAULT_LOOKS = [
@@ -74,7 +78,7 @@ const DEFAULT_LOOKS = [
   },
   {
     title: 'After-Hours Shift',
-    blurb: 'Polished texture and easy movement from daytime errands straight into evening plans.',
+    blurb: 'Polished texture and easy movement from daytime plans straight into the evening.',
     cold: {
       outer: 'Longline tailored coat',
       top: 'Fine-knit turtleneck',
@@ -218,9 +222,13 @@ function calculateOccasionScore(occasion, index, rain, wind) {
 
   const preferences = {
     'Office': { preferred: 0, bonus: 10 },
+    'University / Study': { preferred: 0, bonus: 9 },
     'Coffee date': { preferred: 1, bonus: 9 },
+    'Brunch': { preferred: 1, bonus: 9 },
     'Casual walk': { preferred: 2, bonus: 9 },
-    'Evening out': { preferred: 1, bonus: 8 }
+    'Gym / Errands': { preferred: 1, bonus: 8 },
+    'Travel': { preferred: 0, bonus: 9 },
+    'Evening out': { preferred: 2, bonus: 10 }
   };
 
   const preference = preferences[occasion];
