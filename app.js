@@ -188,109 +188,221 @@ const NAMES = {
 const PHOTO_API = '';
 const tracked = new Set();
 
-const FALLBACK_PINS = {
-  male: [
-    {
-      id: 'fb-m1',
-      url: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=900&q=80',
-      alt: 'Tailored menswear coat and trousers',
-      name: 'Unsplash Editorial',
-      profile: 'https://unsplash.com/',
-      link: 'https://unsplash.com/'
-    },
-    {
-      id: 'fb-m2',
-      url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
-      alt: 'Sharp menswear layered jacket look',
-      name: 'Unsplash Editorial',
-      profile: 'https://unsplash.com/',
-      link: 'https://unsplash.com/'
-    },
-    {
-      id: 'fb-m3',
-      url: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=900&q=80',
-      alt: 'Streetwear menswear layered style',
-      name: 'Unsplash Editorial',
-      profile: 'https://unsplash.com/',
-      link: 'https://unsplash.com/'
-    },
-    {
-      id: 'fb-m4',
-      url: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=900&q=80',
-      alt: 'Smart casual menswear knit and trousers',
-      name: 'Unsplash Editorial',
-      profile: 'https://unsplash.com/',
-      link: 'https://unsplash.com/'
-    }
-  ],
-  female: [
-    {
-      id: 'fb-f1',
-      url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
-      alt: 'Minimal editorial street style outfit',
-      name: 'Unsplash Editorial',
-      profile: 'https://unsplash.com/',
-      link: 'https://unsplash.com/'
-    },
-    {
-      id: 'fb-f2',
-      url: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80',
-      alt: 'Layered trench and tailored look',
-      name: 'Unsplash Editorial',
-      profile: 'https://unsplash.com/',
-      link: 'https://unsplash.com/'
-    },
-    {
-      id: 'fb-f3',
-      url: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80',
-      alt: 'City coat and boots outfit',
-      name: 'Unsplash Editorial',
-      profile: 'https://unsplash.com/',
-      link: 'https://unsplash.com/'
-    },
-    {
-      id: 'fb-f4',
-      url: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
-      alt: 'Classic neutral layered look',
-      name: 'Unsplash Editorial',
-      profile: 'https://unsplash.com/',
-      link: 'https://unsplash.com/'
-    }
-  ],
-  neutral: [
-    {
-      id: 'fb-n1',
-      url: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=80',
-      alt: 'Minimalist oversized coat outfit',
-      name: 'Unsplash Editorial',
-      profile: 'https://unsplash.com/',
-      link: 'https://unsplash.com/'
-    },
-    {
-      id: 'fb-n2',
-      url: 'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=80',
-      alt: 'Relaxed streetwear monochrome layers',
-      name: 'Unsplash Editorial',
-      profile: 'https://unsplash.com/',
-      link: 'https://unsplash.com/'
-    },
-    {
-      id: 'fb-n3',
-      url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
-      alt: 'Structured tailoring and neutral layers',
-      name: 'Unsplash Editorial',
-      profile: 'https://unsplash.com/',
-      link: 'https://unsplash.com/'
-    },
-    {
-      id: 'fb-n4',
-      url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
-      alt: 'Versatile everyday street style',
-      name: 'Unsplash Editorial',
-      profile: 'https://unsplash.com/',
-      link: 'https://unsplash.com/'
-    }
-  ]
+/* Weather-matched fallback photos (warm / mild / cold) so hot climates never show winter coats */
+const SEASONAL_FALLBACKS = {
+  warm: {
+    female: [
+      {
+        id: 'fb-wf1',
+        url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
+        alt: 'Breezy warm-weather street style outfit',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-wf2',
+        url: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=900&q=80',
+        alt: 'Light summer dress and sunglasses look',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-wf3',
+        url: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=80',
+        alt: 'Airy tropical summer outfit',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      }
+    ],
+    male: [
+      {
+        id: 'fb-wm1',
+        url: 'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=80',
+        alt: 'Lightweight summer menswear tee and relaxed trousers',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-wm2',
+        url: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=900&q=80',
+        alt: 'Warm-weather open shirt and casual menswear look',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-wm3',
+        url: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=80',
+        alt: 'Summer linen shirt menswear style',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      }
+    ],
+    neutral: [
+      {
+        id: 'fb-wn1',
+        url: 'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=80',
+        alt: 'Lightweight summer unisex streetwear look',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-wn2',
+        url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
+        alt: 'Minimalist warm-weather outfit',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-wn3',
+        url: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=80',
+        alt: 'Breezy warm-weather look',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      }
+    ]
+  },
+  mild: {
+    female: [
+      {
+        id: 'fb-mf1',
+        url: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80',
+        alt: 'Transitional layered trench look',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-mf2',
+        url: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
+        alt: 'Classic light layers and trousers',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-mf3',
+        url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
+        alt: 'Effortless mid-season outfit',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      }
+    ],
+    male: [
+      {
+        id: 'fb-mm1',
+        url: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=900&q=80',
+        alt: 'Smart casual menswear knit and trousers',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-mm2',
+        url: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=900&q=80',
+        alt: 'Mid-season overshirt and denim',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-mm3',
+        url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
+        alt: 'Tailored transitional jacket look',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      }
+    ],
+    neutral: [
+      {
+        id: 'fb-mn1',
+        url: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=80',
+        alt: 'Minimalist mid-season layered look',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-mn2',
+        url: 'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=80',
+        alt: 'Relaxed streetwear layers',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-mn3',
+        url: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
+        alt: 'Clean everyday tailoring',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      }
+    ]
+  },
+  cold: {
+    female: [
+      {
+        id: 'fb-cf1',
+        url: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80',
+        alt: 'Winter wool coat and boots look',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-cf2',
+        url: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80',
+        alt: 'Cold-weather tailored coat layers',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-cf3',
+        url: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
+        alt: 'Cozy knit and long coat outfit',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      }
+    ],
+    male: [
+      {
+        id: 'fb-cm1',
+        url: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=900&q=80',
+        alt: 'Tailored winter menswear coat and trousers',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-cm2',
+        url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
+        alt: 'Layered cold-weather jacket look',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-cm3',
+        url: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=900&q=80',
+        alt: 'Warm knit and tailored trousers',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      }
+    ],
+    neutral: [
+      {
+        id: 'fb-cn1',
+        url: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=80',
+        alt: 'Oversized winter coat outfit',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-cn2',
+        url: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=900&q=80',
+        alt: 'Cold-weather tailored layers',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      },
+      {
+        id: 'fb-cn3',
+        url: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80',
+        alt: 'Winter street style layers',
+        name: 'Unsplash Editorial',
+        profile: 'https://unsplash.com/'
+      }
+    ]
+  }
 };
 
 async function photosFor(q) {
@@ -316,22 +428,24 @@ function trackPhotoDownload(photo) {
   }
 }
 
-async function showPhoto(q, k) {
+async function showPhoto(q, k, weatherBand = 'mild') {
   const ph = await photosFor(q);
-  const fallbackList = FALLBACK_PINS[S.gender] || FALLBACK_PINS.female;
-  const p = (ph && ph[k]) || fallbackList[k % fallbackList.length];
+  const bandGroup = SEASONAL_FALLBACKS[weatherBand] || SEASONAL_FALLBACKS.mild;
+  const fallbackList = bandGroup[S.gender] || bandGroup.female;
+
+  // Pick a distinct photo per look index so Look 1, 2, and 3 show different outfits
+  const p = (ph && ph[k % ph.length]) || fallbackList[k % fallbackList.length];
   const el = $('#plate');
 
   if (!p || !el || el.dataset.key !== q + '|' + k) return;
 
-  el.className = 'photo is-interactive';
-  el.setAttribute('role', 'button');
-  el.setAttribute('tabindex', '0');
-  el.setAttribute('title', 'Click to open Pinterest-style pinboard & spotlight');
+  el.className = 'photo';
+  el.removeAttribute('role');
+  el.removeAttribute('tabindex');
+  el.removeAttribute('title');
 
   el.innerHTML = `
     <img src="${esc(p.url)}" alt="${esc(p.alt)}">
-    <span class="plate-zoom-badge">Pinterest Pinboard ↗</span>
     <p class="credit">
       Photo by
       <a href="${esc(p.profile)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a>
@@ -343,95 +457,6 @@ async function showPhoto(q, k) {
   trackPhotoDownload(p);
 }
 
-/* ================= PINTEREST-STYLE PINBOARD MODAL ================= */
-
-async function openPinboardModal(spotlightIndex = 0) {
-  const modal = $('#pinboard-modal');
-  const content = $('#pinboard-content');
-  const titleEl = $('#pinboard-title');
-  const subEl = $('#pinboard-sub');
-  const extLink = $('#pinboard-ext-link');
-  if (!modal || !content) return;
-
-  const gTerm = genderSearchTerm(S.gender);
-  const baseQuery = `${gTerm} ${S.aes} ${S.occ} outfit`;
-  const altQuery = `${gTerm} ${S.aes} street style`;
-  const pinUrl = `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(baseQuery)}`;
-
-  if (titleEl) titleEl.textContent = `${S.aes} · ${genderLabel(S.gender)}`;
-  if (subEl) subEl.textContent = S.occ.toUpperCase();
-  if (extLink) extLink.href = pinUrl;
-
-  content.innerHTML = `<p class="planner-status">Loading visual pins…</p>`;
-  modal.hidden = false;
-
-  const [primary, secondary] = await Promise.all([
-    photosFor(baseQuery),
-    photosFor(altQuery)
-  ]);
-
-  const live = [...(primary || []), ...(secondary || [])];
-  const combined = live.length ? live : (FALLBACK_PINS[S.gender] || FALLBACK_PINS.female);
-
-  let activeIdx = Math.max(0, Math.min(combined.length - 1, spotlightIndex));
-
-  function renderBoard() {
-    const heroPhoto = combined[activeIdx];
-    trackPhotoDownload(heroPhoto);
-
-    content.innerHTML = `
-      <div class="pinboard-layout">
-        <aside class="pinboard-spotlight" aria-label="Focused pin">
-          <div class="spotlight-frame">
-            <img src="${esc(heroPhoto.url)}" alt="${esc(heroPhoto.alt)}">
-          </div>
-          <div class="spotlight-meta">
-            <span class="eyebrow">PIN ${activeIdx + 1} OF ${combined.length}</span>
-            <h4>${esc(heroPhoto.alt || `${S.aes} Look`)}</h4>
-            <p class="spotlight-credit">
-              By <a href="${esc(heroPhoto.profile)}" target="_blank" rel="noopener noreferrer">${esc(heroPhoto.name)}</a>
-              on <a href="${esc(heroPhoto.link || 'https://unsplash.com/')}" target="_blank" rel="noopener noreferrer">Unsplash</a>
-            </p>
-            <div class="spotlight-actions">
-              <a class="pin" href="https://www.pinterest.com/search/pins/?q=${encodeURIComponent(`${gTerm} ${S.aes} ${heroPhoto.alt || 'outfit'}`)}" target="_blank" rel="noopener noreferrer">
-                Find Similar on Pinterest ↗
-              </a>
-            </div>
-          </div>
-        </aside>
-
-        <div class="pinboard-wall" role="list" aria-label="Pin grid">
-          ${combined.map((p, idx) => `
-            <button
-              type="button"
-              class="pin-tile ${idx === activeIdx ? 'is-active' : ''}"
-              data-pin-idx="${idx}"
-              aria-pressed="${idx === activeIdx}"
-            >
-              <img src="${esc(p.url)}" alt="${esc(p.alt)}" loading="lazy">
-              <span class="pin-tile-caption">${esc(p.alt || S.aes)}</span>
-            </button>
-          `).join('')}
-        </div>
-      </div>
-    `;
-
-    content.querySelectorAll('[data-pin-idx]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeIdx = Number(btn.dataset.pinIdx) || 0;
-        renderBoard();
-      });
-    });
-  }
-
-  renderBoard();
-}
-
-function closePinboardModal() {
-  const modal = $('#pinboard-modal');
-  if (modal) modal.hidden = true;
-}
-
 /* ================= MULTI-DAY OUTFIT & PACKING PLANNER ================= */
 
 let plannerDays = 3;
@@ -439,6 +464,40 @@ let plannerOccasions = new Set(['Coffee date', 'Casual walk', 'Evening out']);
 let plannerController = null;
 let plannerRunning = false;
 let plannerHasActivePlan = false;
+
+function renderPlannerDayControls() {
+  const readout = $('#planner-days-readout');
+  const pillsWrap = $('#planner-day-pills');
+  const decBtn = $('#days-dec-btn');
+  const incBtn = $('#days-inc-btn');
+
+  if (readout) {
+    readout.textContent = plannerDays === 1 ? '1 day' : `${plannerDays} days`;
+  }
+  if (decBtn) decBtn.disabled = plannerDays <= 1;
+  if (incBtn) incBtn.disabled = plannerDays >= 10;
+
+  if (pillsWrap) {
+    pillsWrap.innerHTML = Array.from({ length: 10 }, (_, idx) => {
+      const dayNum = idx + 1;
+      return `
+        <button
+          type="button"
+          class="day-pill-btn"
+          data-plan-day="${dayNum}"
+          aria-pressed="${dayNum === plannerDays}"
+        >
+          ${dayNum}
+        </button>
+      `;
+    }).join('');
+  }
+}
+
+function setPlannerDays(nextDays) {
+  plannerDays = Math.min(10, Math.max(1, Number(nextDays) || 1));
+  renderPlannerDayControls();
+}
 
 function renderPlannerOccasionChips() {
   const container = $('#planner-occasion-chips');
@@ -454,15 +513,6 @@ function renderPlannerOccasionChips() {
       ${esc(occ)}
     </button>
   `).join('');
-}
-
-function updatePlannerDaysReadout(val) {
-  const n = Math.min(10, Math.max(1, Number(val) || 3));
-  plannerDays = n;
-  const readout = $('#planner-days-readout');
-  if (readout) {
-    readout.textContent = n === 1 ? '1 day' : `${n} days`;
-  }
 }
 
 function setPlannerUiState({ running, hasPlan }) {
@@ -503,7 +553,7 @@ function stopPlanner() {
   plannerHasActivePlan = false;
   setPlannerUiState({ running: false, hasPlan: false });
   if (output) output.innerHTML = '';
-  if (status) status.textContent = 'Plan cleared. Adjust days or occasions and generate a new plan.';
+  if (status) status.textContent = 'Plan cleared. Pick 1–10 days and occasions to generate a new plan.';
 }
 
 function buildDayEntries(daysCount) {
@@ -511,6 +561,7 @@ function buildDayEntries(daysCount) {
   const h = S.w?.hourly;
   const entries = [];
   const selectedOccList = plannerOccasions.size ? [...plannerOccasions] : [S.occ];
+  const gTerm = genderSearchTerm(S.gender);
 
   for (let i = 0; i < daysCount; i++) {
     const isoDate = d?.time?.[i];
@@ -539,6 +590,23 @@ function buildDayEntries(daysCount) {
     );
     const chosenLook = looks[i % looks.length];
 
+    const seasonTag =
+      feels >= 25 ? 'summer tropical warm weather' :
+      feels >= 18 ? 'spring warm weather' :
+      feels >= 9 ? 'autumn layered' :
+      'winter cold weather';
+
+    const dayPinQuery = [
+      gTerm,
+      S.aes,
+      occ,
+      seasonTag,
+      'outfit',
+      ...chosenLook.pieces.slice(0, 2).map(p => p.name)
+    ].join(' ');
+
+    const pinUrl = 'https://www.pinterest.com/search/pins/?q=' + encodeURIComponent(dayPinQuery);
+
     entries.push({
       dayNumber: i + 1,
       label,
@@ -546,7 +614,8 @@ function buildDayEntries(daysCount) {
       minTemp: Math.round(Number(minT)),
       rain: Math.round(Number(rain)),
       occasion: occ,
-      look: chosenLook
+      look: chosenLook,
+      pinUrl
     });
   }
 
@@ -572,6 +641,7 @@ function buildPackingList(dayEntries, daysCount) {
     }
     if (item.rain >= 40) essentials.add('Compact travel umbrella or waterproof hood');
     if (item.minTemp <= 5) essentials.add('Thermal base layer & knit scarf');
+    if (item.maxTemp >= 28) essentials.add('Sunglasses, sun hat & high-SPF sunscreen');
   }
 
   return {
@@ -637,7 +707,7 @@ async function runPlanner() {
       if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
 
       await new Promise((resolve, reject) => {
-        const timer = setTimeout(resolve, 160);
+        const timer = setTimeout(resolve, 140);
         signal.addEventListener('abort', () => {
           clearTimeout(timer);
           reject(new DOMException('Aborted', 'AbortError'));
@@ -655,6 +725,14 @@ async function runPlanner() {
         <ul class="planner-piece-list">
           ${entry.look.pieces.map(p => `<li><strong>${esc(p.role)}:</strong> ${esc(p.name)}</li>`).join('')}
         </ul>
+        <a
+          class="planner-day-pin"
+          href="${esc(entry.pinUrl)}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Find Day ${entry.dayNumber} Pinterest inspo ↗
+        </a>
       `;
       daysGrid.appendChild(card);
     }
@@ -787,6 +865,7 @@ function getPersonalHairAdvice(hair, weather) {
 
 applyTheme(S.aes);
 applyDayNightMode(S.cycle);
+renderPlannerDayControls();
 renderPlannerOccasionChips();
 
 setInterval(() => {
@@ -936,23 +1015,42 @@ function draw() {
     ft < 25 ? 'spring' :
     'summer';
 
+  const weatherBand =
+    ft < 9 ? 'cold' :
+    ft < 22 ? 'mild' :
+    'warm';
+
+  const weatherPhotoHint =
+    ft >= 28 ? 'summer hot weather tropical linen' :
+    ft >= 22 ? 'summer warm weather breathable' :
+    ft >= 14 ? 'spring transitional outfit' :
+    ft >= 9 ? 'autumn jacket layered' :
+    'winter coat cold weather';
+
   const gTerm = genderSearchTerm(S.gender);
+
+  // Include look-specific pieces & weather hint so Look 1, 2, 3 get distinct, weather-accurate photos
+  const lookPieceHint = L.pieces
+    .filter(p => p.role === 'top' || p.role === 'bottom')
+    .map(p => p.name.replace(/\(.*?\)/g, '').trim())
+    .join(' ');
+
+  const pq = `${gTerm} ${S.aes} ${weatherPhotoHint} ${lookPieceHint} outfit`;
 
   const pinQ = [
     gTerm,
     S.aes,
     S.occ,
     season,
+    ft >= 28 ? 'hot weather' : '',
     rain >= 40 ? 'rainy' : '',
     'outfit',
-    ...L.pieces.slice(0, 2).map(p => p.name)
+    ...L.pieces.slice(0, 2).map(p => p.name.replace(/\(.*?\)/g, '').trim())
   ]
     .filter(Boolean)
     .join(' ');
 
-  const pq = `${gTerm} ${season} ${S.aes} outfit`;
   const pinUrl = 'https://www.pinterest.com/search/pins/?q=' + encodeURIComponent(pinQ);
-
   const fiveDay = d.time.slice(0, 5);
 
   $('#app').innerHTML = `
@@ -1014,19 +1112,14 @@ function draw() {
             .join('')}
         </div>
 
-        <div class="hero-cta-row">
-          <button type="button" class="pin pin-board-btn" data-open-pinboard="${S.look}">
-            Pinterest Pinboard &amp; Spotlight
-          </button>
-          <a
-            class="pin"
-            href="${esc(pinUrl)}"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Pinterest Inspiration ↗
-          </a>
-        </div>
+        <a
+          class="pin pin-featured"
+          href="${esc(pinUrl)}"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Click here to find Pinterest inspo ↗
+        </a>
       </div>
     </div>
 
@@ -1211,14 +1304,8 @@ function draw() {
   </section>
   `;
 
-  showPhoto(pq, S.look);
+  showPhoto(pq, S.look, weatherBand);
 }
-
-document.addEventListener('input', e => {
-  if (e.target.id === 'planner-days-slider') {
-    updatePlannerDaysReadout(e.target.value);
-  }
-});
 
 document.addEventListener('click', e => {
   const modeBtn = e.target.closest('.mode-btn');
@@ -1236,6 +1323,7 @@ document.addEventListener('click', e => {
     if (tab) tab.setAttribute('aria-expanded', 'false');
     if (scrim) scrim.hidden = true;
 
+    renderPlannerDayControls();
     renderPlannerOccasionChips();
     const modal = $('#planner-modal');
     if (modal) modal.hidden = false;
@@ -1245,6 +1333,22 @@ document.addEventListener('click', e => {
   if (e.target.closest('#close-planner-btn')) {
     const modal = $('#planner-modal');
     if (modal) modal.hidden = true;
+    return;
+  }
+
+  if (e.target.closest('#days-dec-btn')) {
+    setPlannerDays(plannerDays - 1);
+    return;
+  }
+
+  if (e.target.closest('#days-inc-btn')) {
+    setPlannerDays(plannerDays + 1);
+    return;
+  }
+
+  const dayPill = e.target.closest('[data-plan-day]');
+  if (dayPill && dayPill.dataset.planDay) {
+    setPlannerDays(Number(dayPill.dataset.planDay));
     return;
   }
 
@@ -1269,18 +1373,6 @@ document.addEventListener('click', e => {
 
   if (e.target.closest('#stop-planner-btn')) {
     stopPlanner();
-    return;
-  }
-
-  if (e.target.closest('[data-open-pinboard]') || e.target.closest('#plate')) {
-    if (e.target.closest('#plate a')) return;
-    const idx = Number(e.target.closest('[data-open-pinboard]')?.dataset.openPinboard ?? S.look ?? 0);
-    openPinboardModal(idx);
-    return;
-  }
-
-  if (e.target.closest('#close-pinboard-btn') || e.target.id === 'pinboard-modal') {
-    closePinboardModal();
     return;
   }
 
@@ -1454,7 +1546,6 @@ if (savedPlace && readStore('onboardedV2', false)) {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       setMenu(false);
-      closePinboardModal();
       const plannerModal = $('#planner-modal');
       if (plannerModal && !plannerModal.hidden) plannerModal.hidden = true;
     }
