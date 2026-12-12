@@ -188,222 +188,34 @@ const NAMES = {
 const PHOTO_API = '';
 const tracked = new Set();
 
-/* Weather-matched fallback photos (warm / mild / cold) so hot climates never show winter coats */
-const SEASONAL_FALLBACKS = {
-  warm: {
-    female: [
-      {
-        id: 'fb-wf1',
-        url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
-        alt: 'Breezy warm-weather street style outfit',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-wf2',
-        url: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=900&q=80',
-        alt: 'Light summer dress and sunglasses look',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-wf3',
-        url: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=80',
-        alt: 'Airy tropical summer outfit',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      }
-    ],
-    male: [
-      {
-        id: 'fb-wm1',
-        url: 'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=80',
-        alt: 'Lightweight summer menswear tee and relaxed trousers',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-wm2',
-        url: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=900&q=80',
-        alt: 'Warm-weather open shirt and casual menswear look',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-wm3',
-        url: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=900&q=80',
-        alt: 'Summer linen shirt menswear style',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      }
-    ],
-    neutral: [
-      {
-        id: 'fb-wn1',
-        url: 'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=80',
-        alt: 'Lightweight summer unisex streetwear look',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-wn2',
-        url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
-        alt: 'Minimalist warm-weather outfit',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-wn3',
-        url: 'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=80',
-        alt: 'Breezy warm-weather look',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      }
-    ]
-  },
-  mild: {
-    female: [
-      {
-        id: 'fb-mf1',
-        url: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80',
-        alt: 'Transitional layered trench look',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-mf2',
-        url: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
-        alt: 'Classic light layers and trousers',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-mf3',
-        url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
-        alt: 'Effortless mid-season outfit',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      }
-    ],
-    male: [
-      {
-        id: 'fb-mm1',
-        url: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=900&q=80',
-        alt: 'Smart casual menswear knit and trousers',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-mm2',
-        url: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=900&q=80',
-        alt: 'Mid-season overshirt and denim',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-mm3',
-        url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
-        alt: 'Tailored transitional jacket look',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      }
-    ],
-    neutral: [
-      {
-        id: 'fb-mn1',
-        url: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=80',
-        alt: 'Minimalist mid-season layered look',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-mn2',
-        url: 'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=80',
-        alt: 'Relaxed streetwear layers',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-mn3',
-        url: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
-        alt: 'Clean everyday tailoring',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      }
-    ]
-  },
-  cold: {
-    female: [
-      {
-        id: 'fb-cf1',
-        url: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80',
-        alt: 'Winter wool coat and boots look',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-cf2',
-        url: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80',
-        alt: 'Cold-weather tailored coat layers',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-cf3',
-        url: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
-        alt: 'Cozy knit and long coat outfit',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      }
-    ],
-    male: [
-      {
-        id: 'fb-cm1',
-        url: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=900&q=80',
-        alt: 'Tailored winter menswear coat and trousers',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-cm2',
-        url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
-        alt: 'Layered cold-weather jacket look',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-cm3',
-        url: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=900&q=80',
-        alt: 'Warm knit and tailored trousers',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      }
-    ],
-    neutral: [
-      {
-        id: 'fb-cn1',
-        url: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=80',
-        alt: 'Oversized winter coat outfit',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-cn2',
-        url: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=900&q=80',
-        alt: 'Cold-weather tailored layers',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      },
-      {
-        id: 'fb-cn3',
-        url: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80',
-        alt: 'Winter street style layers',
-        name: 'Unsplash Editorial',
-        profile: 'https://unsplash.com/'
-      }
-    ]
-  }
-};
+const AESTHETIC_FALLBACK_POOL = [
+  'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=900&q=80'
+];
+
+function fallbackPhotoFor(aes, gender, k = 0) {
+  const aesIdx = Math.max(0, AESTHETICS.indexOf(aes));
+  const genderOffset = gender === 'male' ? 3 : gender === 'neutral' ? 6 : 0;
+  const pickIdx = (aesIdx + genderOffset + k) % AESTHETIC_FALLBACK_POOL.length;
+
+  return {
+    id: `fb-${aesIdx}-${gender}-${k}`,
+    url: AESTHETIC_FALLBACK_POOL[pickIdx],
+    alt: `${genderLabel(gender)} ${aes} outfit inspiration`,
+    name: 'Unsplash Editorial',
+    profile: 'https://unsplash.com/'
+  };
+}
 
 async function photosFor(q) {
   if (S.photos[q]) return S.photos[q];
@@ -428,13 +240,9 @@ function trackPhotoDownload(photo) {
   }
 }
 
-async function showPhoto(q, k, weatherBand = 'mild') {
+async function showPhoto(q, k, aes = S.aes, gender = S.gender) {
   const ph = await photosFor(q);
-  const bandGroup = SEASONAL_FALLBACKS[weatherBand] || SEASONAL_FALLBACKS.mild;
-  const fallbackList = bandGroup[S.gender] || bandGroup.female;
-
-  // Pick a distinct photo per look index so Look 1, 2, and 3 show different outfits
-  const p = (ph && ph[k % ph.length]) || fallbackList[k % fallbackList.length];
+  const p = (ph && ph[k % ph.length]) || fallbackPhotoFor(aes, gender, k);
   const el = $('#plate');
 
   if (!p || !el || el.dataset.key !== q + '|' + k) return;
@@ -1015,27 +823,8 @@ function draw() {
     ft < 25 ? 'spring' :
     'summer';
 
-  const weatherBand =
-    ft < 9 ? 'cold' :
-    ft < 22 ? 'mild' :
-    'warm';
-
-  const weatherPhotoHint =
-    ft >= 28 ? 'summer hot weather tropical linen' :
-    ft >= 22 ? 'summer warm weather breathable' :
-    ft >= 14 ? 'spring transitional outfit' :
-    ft >= 9 ? 'autumn jacket layered' :
-    'winter coat cold weather';
-
   const gTerm = genderSearchTerm(S.gender);
-
-  // Include look-specific pieces & weather hint so Look 1, 2, 3 get distinct, weather-accurate photos
-  const lookPieceHint = L.pieces
-    .filter(p => p.role === 'top' || p.role === 'bottom')
-    .map(p => p.name.replace(/\(.*?\)/g, '').trim())
-    .join(' ');
-
-  const pq = `${gTerm} ${S.aes} ${weatherPhotoHint} ${lookPieceHint} outfit`;
+  const pq = `${gTerm} ${S.aes} ${season} outfit`;
 
   const pinQ = [
     gTerm,
@@ -1304,7 +1093,7 @@ function draw() {
   </section>
   `;
 
-  showPhoto(pq, S.look, weatherBand);
+  showPhoto(pq, S.look, S.aes, S.gender);
 }
 
 document.addEventListener('click', e => {
