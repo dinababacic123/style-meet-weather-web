@@ -12,7 +12,7 @@
 
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Cinzel:wght@500;600;700&family=Alex+Brush&family=Anton&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;0,6..96,800;1,6..96,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Great+Vibes&family=Italiana&family=Jost:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261212">
+  <link rel="stylesheet" href="styles.css?v=20261213">
 </head>
 
 <body class="is-intro day-mode" data-theme="Clean Girl">
@@ -109,7 +109,7 @@
               <label for="q">City</label>
               <div class="location-input-row">
                 <input id="q" name="q" type="search" placeholder="Sarajevo, Paris, Milan, Tokyo..." autocomplete="off" required>
-                <button type="submit" class="onboarding-primary">See my edit <span>&rarr;</span></button>
+                <button type="submit" class="onboarding-primary" id="search-submit-btn">Search</button>
               </div>
             </form>
             <div class="location-divider">or</div>
@@ -143,12 +143,12 @@
       </div>
 
       <nav aria-label="Sections">
-        <a href="#today">Home</a>
-        <a href="#style">Aesthetics</a>
-        <a href="#beauty">Beauty</a>
+        <a href="#today">Home Page</a>
+        <a href="#style">Clothing Options</a>
+        <a href="#beauty">Hair Profile</a>
         <a href="#air">Air Quality</a>
-        <a href="#week">5-Day</a>
-        <button type="button" class="nav-action" id="open-planner-btn">AI Day Planner</button>
+        <a href="#week">5-Day Insight</a>
+        <button type="button" class="nav-action" id="open-planner-btn">Trip Planner</button>
       </nav>
 
       <div class="panel-block">
@@ -188,25 +188,45 @@
     </div>
   </div>
 
-  <!-- AI MULTI-DAY OUTFIT & PACKING PLANNER MODAL -->
+  <!-- MULTI-DAY OUTFIT & PACKING PLANNER MODAL -->
   <div class="modal-backdrop" id="planner-modal" hidden role="dialog" aria-modal="true" aria-labelledby="planner-title">
     <div class="modal-card planner-card">
       <div class="modal-head">
         <div>
-          <span class="eyebrow">AI STYLIST &amp; PACKING</span>
+          <span class="eyebrow">PACKING ASSISTANT</span>
           <h3 id="planner-title">Multi-Day Outfit &amp; Packing Plan</h3>
         </div>
         <button type="button" class="modal-close" id="close-planner-btn" aria-label="Close planner">&times;</button>
       </div>
 
-      <div class="planner-controls">
-        <div class="planner-days" role="group" aria-label="Number of days">
-          <button type="button" class="chip planner-day-btn" data-days="1" aria-pressed="false">1 Day</button>
-          <button type="button" class="chip planner-day-btn" data-days="2" aria-pressed="false">2 Days</button>
-          <button type="button" class="chip planner-day-btn" data-days="3" aria-pressed="true">3 Days</button>
-          <button type="button" class="chip planner-day-btn" data-days="5" aria-pressed="false">5 Days</button>
+      <div class="planner-questions">
+        <div class="planner-q-block">
+          <div class="planner-q-head">
+            <label for="planner-days-slider" class="planner-q-label">1. How many days?</label>
+            <span class="planner-days-readout" id="planner-days-readout">3 days</span>
+          </div>
+          <div class="planner-slider-wrap">
+            <span class="slider-bound">1</span>
+            <input
+              type="range"
+              id="planner-days-slider"
+              class="planner-slider"
+              min="1"
+              max="10"
+              step="1"
+              value="3"
+            >
+            <span class="slider-bound">10</span>
+          </div>
         </div>
 
+        <div class="planner-q-block">
+          <span class="planner-q-label">2. For which occasions?</span>
+          <div class="chips" id="planner-occasion-chips" role="group" aria-label="Trip occasions"></div>
+        </div>
+      </div>
+
+      <div class="planner-controls">
         <div class="planner-run-actions">
           <button type="button" class="btn-primary" id="run-planner-btn">Generate Plan</button>
           <button type="button" class="btn-stop" id="stop-planner-btn" disabled>Stop</button>
@@ -214,15 +234,15 @@
       </div>
 
       <p class="planner-status" id="planner-status" role="status" aria-live="polite">
-        Choose 1–5 days to generate daily outfits and a packing list.
+        Slide to pick 1–10 days and select your occasions to build a daily outfit and packing list.
       </p>
 
       <div class="planner-output" id="planner-output"></div>
     </div>
   </div>
 
-  <script type="module" src="onboarding.js?v=20261212"></script>
-  <script type="module" src="app.js?v=20261212"></script>
+  <script type="module" src="onboarding.js?v=20261213"></script>
+  <script type="module" src="app.js?v=20261213"></script>
 
 </body>
 </html>
