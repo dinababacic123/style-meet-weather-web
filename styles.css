@@ -2100,3 +2100,368 @@ body.is-intro .results .none { padding: 12px 14px; color: #5f5b54; font: 400 14p
   .topbar .finder { flex: 0 1 250px; min-width: 190px; }
   .topbar .finder .location-input-row button span { display: none; }
 }
+/* ==========================================================
+   GENDER TUNER, PINBOARD SPOTLIGHT & AI DAY PLANNER
+   ========================================================== */
+
+.gender-tuner {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.nav-action {
+  min-height: 32px;
+  padding: 5px 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 1px solid var(--accent);
+  font-family: var(--font-clear);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.nav-action:hover {
+  background: var(--script-color);
+  border-color: var(--script-color);
+  color: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .topbar-panel nav .nav-action {
+    margin-top: 12px;
+    min-height: 44px;
+    width: 100%;
+    text-align: center;
+  }
+}
+
+.hero-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.hero-cta-row .pin {
+  margin-top: 0;
+}
+
+.pin-board-btn {
+  background: var(--surface-alt);
+  font: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.photo.is-interactive {
+  cursor: pointer;
+}
+
+.plate-zoom-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 6px 12px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  font-family: var(--font-clear);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(8, 8, 10, 0.72);
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 3vw, 32px);
+  overflow-y: auto;
+}
+
+.modal-card {
+  width: min(100%, 1080px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  border-top: 6px solid var(--script-color);
+  padding: clamp(18px, 3vw, 32px);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.35);
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.modal-head h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  line-height: 1.05;
+  margin-top: 4px;
+}
+
+.modal-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-head-actions .pin {
+  margin-top: 0;
+}
+
+.modal-close {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.modal-close:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.pinboard-layout {
+  display: grid;
+  gap: 20px;
+}
+
+@media (min-width: 820px) {
+  .pinboard-layout {
+    grid-template-columns: 0.95fr 1.05fr;
+    align-items: start;
+  }
+}
+
+.pinboard-spotlight {
+  background: var(--surface-alt);
+  border: 1px solid var(--hairline);
+  padding: 14px;
+}
+
+.spotlight-frame {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.spotlight-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.spotlight-meta {
+  padding-top: 14px;
+  display: grid;
+  gap: 8px;
+  font-family: var(--font-clear);
+}
+
+.spotlight-meta h4 {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.spotlight-credit {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.spotlight-credit a {
+  color: var(--ink);
+}
+
+.pinboard-wall {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pin-tile {
+  padding: 0;
+  border: 1.5px solid var(--hairline);
+  background: var(--surface-alt);
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  gap: 6px;
+}
+
+.pin-tile.is-active {
+  border-color: var(--script-color);
+}
+
+.pin-tile img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  display: block;
+}
+
+.pin-tile-caption {
+  padding: 0 10px 10px;
+  font-family: var(--font-clear);
+  font-size: 0.78rem;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pinboard-empty {
+  background: var(--surface-alt);
+  border: 1px solid var(--hairline);
+  padding: 24px;
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+  font-family: var(--font-clear);
+}
+
+.planner-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.planner-days,
+.planner-run-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-stop {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-family: var(--font-clear);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-stop:hover:not(:disabled) {
+  background: var(--script-color);
+  border-color: var(--script-color);
+  color: #ffffff;
+}
+
+.btn-stop:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.planner-status {
+  font-family: var(--font-clear);
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+
+.planner-days-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.planner-day-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--hairline);
+  border-left: 4px solid var(--script-color);
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  font-family: var(--font-clear);
+}
+
+.planner-day-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.planner-day-occ {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--script-color);
+}
+
+.planner-piece-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 5px;
+  font-size: 0.86rem;
+}
+
+.packing-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 20px;
+  font-family: var(--font-clear);
+}
+
+.packing-box h4 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  margin-bottom: 12px;
+}
+
+.packing-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.packing-cols h5 {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--script-color);
+  margin-bottom: 8px;
+}
+
+.packing-cols ul {
+  padding-left: 1rem;
+  display: grid;
+  gap: 6px;
+  font-size: 0.86rem;
+}
