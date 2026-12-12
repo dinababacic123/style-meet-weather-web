@@ -99,10 +99,7 @@ const DEFAULT_LOOKS = [
 const CATALOG = Object.fromEntries(
   AESTHETICS.map(aes => [
     aes,
-    DEFAULT_LOOKS.map((look, idx) => ({
-      ...look,
-      title: idx === 0 ? `${aes} Edit` : `${aes} · ${look.title}`
-    }))
+    DEFAULT_LOOKS.map(look => ({ ...look }))
   ])
 );
 
