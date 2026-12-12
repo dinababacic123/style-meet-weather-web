@@ -2531,3 +2531,120 @@ body.is-intro .results .none { padding: 12px 14px; color: #5f5b54; font: 400 14p
   accent-color: var(--script-color);
   cursor: pointer;
 }
+
+/* ==========================================================
+   FEATURED PINTEREST CTA, DAY STEPPER & DAILY PLANNER LINKS
+   ========================================================== */
+
+.pin.pin-featured {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 13px 20px;
+  background: var(--script-color);
+  color: #ffffff;
+  border: 1.5px solid var(--script-color);
+  font-family: var(--font-clear);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  text-align: center;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.pin.pin-featured:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.day-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.stepper-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink);
+  border: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.stepper-btn:hover:not(:disabled) {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.stepper-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.day-pills {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 520px) {
+  .day-pills {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.day-pill-btn {
+  min-height: 38px;
+  padding: 6px 4px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  font-family: var(--font-clear);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.day-pill-btn:hover {
+  border-color: var(--script-color);
+}
+
+.day-pill-btn[aria-pressed="true"] {
+  background: var(--script-color);
+  color: #ffffff;
+  border-color: var(--script-color);
+}
+
+.planner-day-pin {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 6px;
+  padding: 8px 12px;
+  background: var(--surface);
+  color: var(--script-color);
+  border: 1px solid var(--script-color);
+  font-family: var(--font-clear);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.planner-day-pin:hover {
+  background: var(--script-color);
+  color: #ffffff;
+}
