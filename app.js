@@ -70,13 +70,6 @@ function applyDayNightMode(cyclePref = 'auto') {
   document.body.classList.toggle('night-mode', night);
   document.body.classList.toggle('day-mode', !night);
 
-  const badge = $('#cycle-badge');
-  if (badge) {
-    badge.textContent = night
-      ? 'NOIR EDITION · 20:00–06:00'
-      : 'DAYLIGHT EDITION · 06:00–20:00';
-  }
-
   document.querySelectorAll('.mode-btn').forEach(btn => {
     btn.setAttribute('aria-pressed', String(btn.dataset.cycle === cyclePref));
   });
@@ -195,6 +188,111 @@ const NAMES = {
 const PHOTO_API = '';
 const tracked = new Set();
 
+const FALLBACK_PINS = {
+  male: [
+    {
+      id: 'fb-m1',
+      url: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=900&q=80',
+      alt: 'Tailored menswear coat and trousers',
+      name: 'Unsplash Editorial',
+      profile: 'https://unsplash.com/',
+      link: 'https://unsplash.com/'
+    },
+    {
+      id: 'fb-m2',
+      url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
+      alt: 'Sharp menswear layered jacket look',
+      name: 'Unsplash Editorial',
+      profile: 'https://unsplash.com/',
+      link: 'https://unsplash.com/'
+    },
+    {
+      id: 'fb-m3',
+      url: 'https://images.unsplash.com/photo-1552374196-1ab2a1c593e8?auto=format&fit=crop&w=900&q=80',
+      alt: 'Streetwear menswear layered style',
+      name: 'Unsplash Editorial',
+      profile: 'https://unsplash.com/',
+      link: 'https://unsplash.com/'
+    },
+    {
+      id: 'fb-m4',
+      url: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=900&q=80',
+      alt: 'Smart casual menswear knit and trousers',
+      name: 'Unsplash Editorial',
+      profile: 'https://unsplash.com/',
+      link: 'https://unsplash.com/'
+    }
+  ],
+  female: [
+    {
+      id: 'fb-f1',
+      url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
+      alt: 'Minimal editorial street style outfit',
+      name: 'Unsplash Editorial',
+      profile: 'https://unsplash.com/',
+      link: 'https://unsplash.com/'
+    },
+    {
+      id: 'fb-f2',
+      url: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80',
+      alt: 'Layered trench and tailored look',
+      name: 'Unsplash Editorial',
+      profile: 'https://unsplash.com/',
+      link: 'https://unsplash.com/'
+    },
+    {
+      id: 'fb-f3',
+      url: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80',
+      alt: 'City coat and boots outfit',
+      name: 'Unsplash Editorial',
+      profile: 'https://unsplash.com/',
+      link: 'https://unsplash.com/'
+    },
+    {
+      id: 'fb-f4',
+      url: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80',
+      alt: 'Classic neutral layered look',
+      name: 'Unsplash Editorial',
+      profile: 'https://unsplash.com/',
+      link: 'https://unsplash.com/'
+    }
+  ],
+  neutral: [
+    {
+      id: 'fb-n1',
+      url: 'https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=80',
+      alt: 'Minimalist oversized coat outfit',
+      name: 'Unsplash Editorial',
+      profile: 'https://unsplash.com/',
+      link: 'https://unsplash.com/'
+    },
+    {
+      id: 'fb-n2',
+      url: 'https://images.unsplash.com/photo-1523398002811-999ca8dec234?auto=format&fit=crop&w=900&q=80',
+      alt: 'Relaxed streetwear monochrome layers',
+      name: 'Unsplash Editorial',
+      profile: 'https://unsplash.com/',
+      link: 'https://unsplash.com/'
+    },
+    {
+      id: 'fb-n3',
+      url: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80',
+      alt: 'Structured tailoring and neutral layers',
+      name: 'Unsplash Editorial',
+      profile: 'https://unsplash.com/',
+      link: 'https://unsplash.com/'
+    },
+    {
+      id: 'fb-n4',
+      url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80',
+      alt: 'Versatile everyday street style',
+      name: 'Unsplash Editorial',
+      profile: 'https://unsplash.com/',
+      link: 'https://unsplash.com/'
+    }
+  ]
+};
+
 async function photosFor(q) {
   if (S.photos[q]) return S.photos[q];
 
@@ -202,7 +300,10 @@ async function photosFor(q) {
     const r = await fetch(`${PHOTO_API}/search?q=${encodeURIComponent(q)}`);
     if (!r.ok) return null;
     const data = await r.json();
-    return (S.photos[q] = data.photos || null);
+    if (Array.isArray(data.photos) && data.photos.length) {
+      return (S.photos[q] = data.photos);
+    }
+    return null;
   } catch {
     return null;
   }
@@ -217,7 +318,8 @@ function trackPhotoDownload(photo) {
 
 async function showPhoto(q, k) {
   const ph = await photosFor(q);
-  const p = ph && ph[k];
+  const fallbackList = FALLBACK_PINS[S.gender] || FALLBACK_PINS.female;
+  const p = (ph && ph[k]) || fallbackList[k % fallbackList.length];
   const el = $('#plate');
 
   if (!p || !el || el.dataset.key !== q + '|' + k) return;
@@ -257,10 +359,10 @@ async function openPinboardModal(spotlightIndex = 0) {
   const pinUrl = `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(baseQuery)}`;
 
   if (titleEl) titleEl.textContent = `${S.aes} · ${genderLabel(S.gender)}`;
-  if (subEl) subEl.textContent = `PINTEREST-STYLE BOARD · ${S.occ.toUpperCase()}`;
+  if (subEl) subEl.textContent = S.occ.toUpperCase();
   if (extLink) extLink.href = pinUrl;
 
-  content.innerHTML = `<p class="planner-status">Loading visual pins for ${esc(genderLabel(S.gender))} · ${esc(S.aes)}…</p>`;
+  content.innerHTML = `<p class="planner-status">Loading visual pins…</p>`;
   modal.hidden = false;
 
   const [primary, secondary] = await Promise.all([
@@ -268,17 +370,8 @@ async function openPinboardModal(spotlightIndex = 0) {
     photosFor(altQuery)
   ]);
 
-  const combined = [...(primary || []), ...(secondary || [])];
-
-  if (!combined.length) {
-    content.innerHTML = `
-      <div class="pinboard-empty">
-        <p>No live photo feed is connected right now—jump straight to Pinterest with your filtered query.</p>
-        <a class="pin" href="${esc(pinUrl)}" target="_blank" rel="noopener noreferrer">Search "${esc(baseQuery)}" on Pinterest ↗</a>
-      </div>
-    `;
-    return;
-  }
+  const live = [...(primary || []), ...(secondary || [])];
+  const combined = live.length ? live : (FALLBACK_PINS[S.gender] || FALLBACK_PINS.female);
 
   let activeIdx = Math.max(0, Math.min(combined.length - 1, spotlightIndex));
 
@@ -293,7 +386,7 @@ async function openPinboardModal(spotlightIndex = 0) {
             <img src="${esc(heroPhoto.url)}" alt="${esc(heroPhoto.alt)}">
           </div>
           <div class="spotlight-meta">
-            <span class="eyebrow">SELECTED PIN · ${activeIdx + 1} OF ${combined.length}</span>
+            <span class="eyebrow">PIN ${activeIdx + 1} OF ${combined.length}</span>
             <h4>${esc(heroPhoto.alt || `${S.aes} Look`)}</h4>
             <p class="spotlight-credit">
               By <a href="${esc(heroPhoto.profile)}" target="_blank" rel="noopener noreferrer">${esc(heroPhoto.name)}</a>
@@ -341,7 +434,7 @@ function closePinboardModal() {
 
 /* ================= AI MULTI-DAY OUTFIT & PACKING PLANNER ================= */
 
-const AI_PLANNER_ENDPOINT = ''; // Optional: connect a Worker/LLM endpoint; falls back to smart local AI planner.
+const AI_PLANNER_ENDPOINT = '';
 
 let plannerDays = 3;
 let plannerController = null;
@@ -386,7 +479,7 @@ function stopPlanner() {
   plannerHasActivePlan = false;
   setPlannerUiState({ running: false, hasPlan: false });
   if (output) output.innerHTML = '';
-  if (status) status.textContent = 'Plan stopped. Pick your days and click Generate Plan anytime.';
+  if (status) status.textContent = 'Plan stopped. Choose 1–5 days to generate a new plan.';
 }
 
 function buildDayEntries(daysCount) {
@@ -500,7 +593,7 @@ async function runAiPlanner() {
 
   setPlannerUiState({ running: true, hasPlan: false });
   output.innerHTML = '';
-  status.textContent = `AI stylist is building your ${plannerDays}-day ${genderLabel(S.gender)} · ${S.aes} plan…`;
+  status.textContent = `Building your ${plannerDays}-day ${genderLabel(S.gender)} · ${S.aes} plan…`;
 
   const dayEntries = buildDayEntries(plannerDays);
   const packing = buildPackingList(dayEntries, plannerDays);
@@ -870,7 +963,7 @@ function draw() {
 
     <div class="hero">
       <div class="copy">
-        <p class="eyebrow outfit-label">Today&rsquo;s outfit · ${esc(genderLabel(S.gender))}</p>
+        <p class="eyebrow outfit-label">Today&rsquo;s outfit</p>
 
         <div class="hero-headline">
           <h2>${esc(L.title)}</h2>
@@ -885,7 +978,7 @@ function draw() {
           <button type="button" data-act="prev" aria-label="Previous look">‹</button>
           <span>0${S.look + 1} / 0${looks.length}</span>
           <button type="button" data-act="next" aria-label="Next look">›</button>
-          <span class="match">${esc(S.occ)} · ${esc(genderLabel(S.gender))} · ${L.score}% match</span>
+          <span class="match">${esc(S.occ)} · ${L.score}% match</span>
         </div>
       </div>
 
@@ -922,7 +1015,6 @@ function draw() {
     <div class="home-gear">
       <div class="section-header">
         <h3>Gear</h3>
-        <span class="section-tag">Footwear · Hosiery · Weather</span>
       </div>
 
       <div class="tiles">
@@ -944,7 +1036,6 @@ function draw() {
   <section class="section-card" id="style">
     <div class="section-header">
       <h3>Aesthetics &amp; Gender</h3>
-      <span class="section-tag">Theme · Silhouette · Fonts · Colours</span>
     </div>
 
     <div class="gender-tuner">
@@ -973,13 +1064,11 @@ function draw() {
   <section class="section-card" id="beauty">
     <div class="section-header">
       <h3>Beauty</h3>
-      <span class="section-tag">Your Hair · Weather</span>
     </div>
 
     <div class="hair-profile">
       <div class="hair-profile-heading">
         <div>
-          <span class="eyebrow">YOUR PERSONAL BEAUTY PROFILE</span>
           <h4>My Hair Profile</h4>
           <p>Personalise your hair recommendations.</p>
         </div>
@@ -1033,12 +1122,8 @@ function draw() {
       </div>
     </div>
 
-
     <div class="sub-panel">
       <h4>Hair Forecast &amp; Recommendations</h4>
-      <p class="hair-weather-summary">
-        Based on your hair profile and today's weather.
-      </p>
       <ul class="hair-advice-list">
         ${li(
           S.hairSkipped
@@ -1062,12 +1147,10 @@ function draw() {
 
     <div class="two">
       <div class="sub-panel">
-        <h4>Air Quality</h4>
         <p class="aqi">
           <b style="background:${info.color}">${aq}</b>
           ${esc(info.label)}
         </p>
-        <p>${esc(info.tip)}</p>
         <p class="pol">
           PM2.5 ${a.current.pm2_5}
           · PM10 ${a.current.pm10}
@@ -1086,7 +1169,6 @@ function draw() {
   <section class="section-card" id="week">
     <div class="section-header">
       <h3>5-Day Outlook</h3>
-      <span class="section-tag">Forecast</span>
     </div>
 
     <div class="week">
@@ -1256,7 +1338,6 @@ $('#search').addEventListener('submit', async e => {
       return;
     }
 
-    // One match, or the top match is exactly what was typed: continue straight away
     const top = g.results[0];
     if (g.results.length === 1 || String(top.name).toLowerCase() === q.toLowerCase()) {
       results.hidden = true;
@@ -1317,7 +1398,6 @@ if (new URLSearchParams(location.search).has('intro')) {
 }
 
 const savedPlace = readStore('place', null);
-// Only skip the intro for people who already finished the new step-by-step onboarding
 if (savedPlace && readStore('onboardedV2', false)) {
   load(savedPlace);
 }
@@ -1349,7 +1429,6 @@ if (savedPlace && readStore('onboardedV2', false)) {
       if (plannerModal && !plannerModal.hidden) plannerModal.hidden = true;
     }
   });
-  // close the drawer after a city is picked
   document.getElementById('results')?.addEventListener('click', e => {
     if (e.target.closest('button')) setMenu(false);
   });
