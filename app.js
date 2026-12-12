@@ -41,6 +41,20 @@ function normalizeGender(gender) {
   return 'female';
 }
 
+function genderSearchTerm(gender) {
+  const g = normalizeGender(gender);
+  if (g === 'male') return 'menswear';
+  if (g === 'neutral') return 'unisex';
+  return 'womenswear';
+}
+
+function genderLabel(gender) {
+  const g = normalizeGender(gender);
+  if (g === 'male') return 'Male';
+  if (g === 'neutral') return 'Neutral';
+  return 'Female';
+}
+
 function isNightHour(hour = new Date().getHours()) {
   return hour >= 20 || hour < 6;
 }
@@ -194,6 +208,13 @@ async function photosFor(q) {
   }
 }
 
+function trackPhotoDownload(photo) {
+  if (photo && photo.id && photo.download && !tracked.has(photo.id)) {
+    tracked.add(photo.id);
+    fetch(`${PHOTO_API}/track?loc=${encodeURIComponent(photo.download)}`).catch(() => {});
+  }
+}
+
 async function showPhoto(q, k) {
   const ph = await photosFor(q);
   const p = ph && ph[k];
@@ -201,9 +222,14 @@ async function showPhoto(q, k) {
 
   if (!p || !el || el.dataset.key !== q + '|' + k) return;
 
-  el.className = 'photo';
+  el.className = 'photo is-interactive';
+  el.setAttribute('role', 'button');
+  el.setAttribute('tabindex', '0');
+  el.setAttribute('title', 'Click to open Pinterest-style pinboard & spotlight');
+
   el.innerHTML = `
     <img src="${esc(p.url)}" alt="${esc(p.alt)}">
+    <span class="plate-zoom-badge">Pinterest Pinboard ↗</span>
     <p class="credit">
       Photo by
       <a href="${esc(p.profile)}" target="_blank" rel="noopener noreferrer">${esc(p.name)}</a>
@@ -212,11 +238,338 @@ async function showPhoto(q, k) {
     </p>
   `;
 
-  if (!tracked.has(p.id) && p.download) {
-    tracked.add(p.id);
-    fetch(`${PHOTO_API}/track?loc=${encodeURIComponent(p.download)}`).catch(() => {});
+  trackPhotoDownload(p);
+}
+
+/* ================= PINTEREST-STYLE PINBOARD MODAL ================= */
+
+async function openPinboardModal(spotlightIndex = 0) {
+  const modal = $('#pinboard-modal');
+  const content = $('#pinboard-content');
+  const titleEl = $('#pinboard-title');
+  const subEl = $('#pinboard-sub');
+  const extLink = $('#pinboard-ext-link');
+  if (!modal || !content) return;
+
+  const gTerm = genderSearchTerm(S.gender);
+  const baseQuery = `${gTerm} ${S.aes} ${S.occ} outfit`;
+  const altQuery = `${gTerm} ${S.aes} street style`;
+  const pinUrl = `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(baseQuery)}`;
+
+  if (titleEl) titleEl.textContent = `${S.aes} · ${genderLabel(S.gender)}`;
+  if (subEl) subEl.textContent = `PINTEREST-STYLE BOARD · ${S.occ.toUpperCase()}`;
+  if (extLink) extLink.href = pinUrl;
+
+  content.innerHTML = `<p class="planner-status">Loading visual pins for ${esc(genderLabel(S.gender))} · ${esc(S.aes)}…</p>`;
+  modal.hidden = false;
+
+  const [primary, secondary] = await Promise.all([
+    photosFor(baseQuery),
+    photosFor(altQuery)
+  ]);
+
+  const combined = [...(primary || []), ...(secondary || [])];
+
+  if (!combined.length) {
+    content.innerHTML = `
+      <div class="pinboard-empty">
+        <p>No live photo feed is connected right now—jump straight to Pinterest with your filtered query.</p>
+        <a class="pin" href="${esc(pinUrl)}" target="_blank" rel="noopener noreferrer">Search "${esc(baseQuery)}" on Pinterest ↗</a>
+      </div>
+    `;
+    return;
+  }
+
+  let activeIdx = Math.max(0, Math.min(combined.length - 1, spotlightIndex));
+
+  function renderBoard() {
+    const heroPhoto = combined[activeIdx];
+    trackPhotoDownload(heroPhoto);
+
+    content.innerHTML = `
+      <div class="pinboard-layout">
+        <aside class="pinboard-spotlight" aria-label="Focused pin">
+          <div class="spotlight-frame">
+            <img src="${esc(heroPhoto.url)}" alt="${esc(heroPhoto.alt)}">
+          </div>
+          <div class="spotlight-meta">
+            <span class="eyebrow">SELECTED PIN · ${activeIdx + 1} OF ${combined.length}</span>
+            <h4>${esc(heroPhoto.alt || `${S.aes} Look`)}</h4>
+            <p class="spotlight-credit">
+              By <a href="${esc(heroPhoto.profile)}" target="_blank" rel="noopener noreferrer">${esc(heroPhoto.name)}</a>
+              on <a href="${esc(heroPhoto.link || 'https://unsplash.com/')}" target="_blank" rel="noopener noreferrer">Unsplash</a>
+            </p>
+            <div class="spotlight-actions">
+              <a class="pin" href="https://www.pinterest.com/search/pins/?q=${encodeURIComponent(`${gTerm} ${S.aes} ${heroPhoto.alt || 'outfit'}`)}" target="_blank" rel="noopener noreferrer">
+                Find Similar on Pinterest ↗
+              </a>
+            </div>
+          </div>
+        </aside>
+
+        <div class="pinboard-wall" role="list" aria-label="Pin grid">
+          ${combined.map((p, idx) => `
+            <button
+              type="button"
+              class="pin-tile ${idx === activeIdx ? 'is-active' : ''}"
+              data-pin-idx="${idx}"
+              aria-pressed="${idx === activeIdx}"
+            >
+              <img src="${esc(p.url)}" alt="${esc(p.alt)}" loading="lazy">
+              <span class="pin-tile-caption">${esc(p.alt || S.aes)}</span>
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    content.querySelectorAll('[data-pin-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeIdx = Number(btn.dataset.pinIdx) || 0;
+        renderBoard();
+      });
+    });
+  }
+
+  renderBoard();
+}
+
+function closePinboardModal() {
+  const modal = $('#pinboard-modal');
+  if (modal) modal.hidden = true;
+}
+
+/* ================= AI MULTI-DAY OUTFIT & PACKING PLANNER ================= */
+
+const AI_PLANNER_ENDPOINT = ''; // Optional: connect a Worker/LLM endpoint; falls back to smart local AI planner.
+
+let plannerDays = 3;
+let plannerController = null;
+let plannerRunning = false;
+let plannerHasActivePlan = false;
+
+function setPlannerUiState({ running, hasPlan }) {
+  plannerRunning = running;
+  if (typeof hasPlan === 'boolean') plannerHasActivePlan = hasPlan;
+
+  const runBtn = $('#run-planner-btn');
+  const stopBtn = $('#stop-planner-btn');
+
+  if (runBtn) {
+    runBtn.disabled = running;
+    runBtn.textContent = running ? 'Generating…' : hasPlan ? 'Regenerate Plan' : 'Generate Plan';
+  }
+  if (stopBtn) {
+    stopBtn.disabled = !running && !plannerHasActivePlan;
+    stopBtn.textContent = running ? 'Stop Generation' : 'Stop Plan';
   }
 }
+
+function stopPlanner() {
+  if (plannerController) {
+    plannerController.abort();
+    plannerController = null;
+  }
+
+  const output = $('#planner-output');
+  const status = $('#planner-status');
+
+  if (plannerRunning) {
+    plannerRunning = false;
+    plannerHasActivePlan = false;
+    setPlannerUiState({ running: false, hasPlan: false });
+    if (status) status.textContent = 'Generation stopped.';
+    if (output) output.innerHTML = '';
+    return;
+  }
+
+  plannerHasActivePlan = false;
+  setPlannerUiState({ running: false, hasPlan: false });
+  if (output) output.innerHTML = '';
+  if (status) status.textContent = 'Plan stopped. Pick your days and click Generate Plan anytime.';
+}
+
+function buildDayEntries(daysCount) {
+  const d = S.w?.daily;
+  const h = S.w?.hourly;
+  const entries = [];
+
+  for (let i = 0; i < daysCount; i++) {
+    const isoDate = d?.time?.[i];
+    const label = isoDate
+      ? new Date(isoDate + 'T12:00').toLocaleDateString('en-US', {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric'
+        })
+      : `Day ${i + 1}`;
+
+    const maxT = d?.temperature_2m_max?.[i] ?? S.w?.current?.temperature_2m ?? 16;
+    const minT = d?.temperature_2m_min?.[i] ?? S.w?.current?.apparent_temperature ?? 9;
+    const feels = Math.round((Number(maxT) + Number(minT)) / 2);
+    const rain = h?.precipitation_probability
+      ? Math.max(...h.precipitation_probability.slice(i * 24, i * 24 + 12))
+      : 15;
+    const wind = Number(S.w?.current?.wind_speed_10m ?? 10);
+    const range = Math.max(0, Math.round(Number(maxT) - Number(minT)));
+
+    const occ = OCCASIONS[i % OCCASIONS.length];
+    const looks = buildLooks(
+      { feels, rain, wind, range, gender: S.gender },
+      S.aes,
+      occ
+    );
+    const chosenLook = looks[i % looks.length];
+
+    entries.push({
+      dayNumber: i + 1,
+      label,
+      maxTemp: Math.round(Number(maxT)),
+      minTemp: Math.round(Number(minT)),
+      rain: Math.round(Number(rain)),
+      occasion: occ,
+      look: chosenLook
+    });
+  }
+
+  return entries;
+}
+
+function buildPackingList(dayEntries, daysCount) {
+  const tops = new Set();
+  const bottoms = new Set();
+  const outers = new Set();
+  const shoes = new Set();
+  const essentials = new Set([
+    'Underwear & daily socks (pack +1 spare)',
+    `Hair & skincare essentials (${S.hair.texture.toLowerCase()} hair routine + SPF)`
+  ]);
+
+  for (const item of dayEntries) {
+    for (const p of item.look.pieces) {
+      if (p.role === 'top') tops.add(p.name);
+      if (p.role === 'bottom') bottoms.add(p.name);
+      if (p.role === 'outer') outers.add(p.name);
+      if (p.role === 'shoes') shoes.add(p.name);
+    }
+    if (item.rain >= 40) essentials.add('Compact travel umbrella or waterproof hood');
+    if (item.minTemp <= 5) essentials.add('Thermal base layer & knit scarf');
+  }
+
+  return {
+    daysCount,
+    tops: [...tops],
+    bottoms: [...bottoms],
+    outers: [...outers],
+    shoes: [...shoes],
+    essentials: [...essentials]
+  };
+}
+
+function renderPackingBlock(packing) {
+  return `
+    <div class="packing-box">
+      <h4>Smart Packing List (${packing.daysCount}-Day Edit)</h4>
+      <div class="packing-cols">
+        <div>
+          <h5>Tops &amp; Layers</h5>
+          <ul>${[...packing.tops, ...packing.outers].map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        </div>
+        <div>
+          <h5>Bottoms &amp; Shoes</h5>
+          <ul>${[...packing.bottoms, ...packing.shoes].map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        </div>
+        <div>
+          <h5>Essentials</h5>
+          <ul>${packing.essentials.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function runAiPlanner() {
+  if (plannerRunning) return;
+
+  const output = $('#planner-output');
+  const status = $('#planner-status');
+  if (!output || !status) return;
+
+  plannerController = new AbortController();
+  const signal = plannerController.signal;
+
+  setPlannerUiState({ running: true, hasPlan: false });
+  output.innerHTML = '';
+  status.textContent = `AI stylist is building your ${plannerDays}-day ${genderLabel(S.gender)} · ${S.aes} plan…`;
+
+  const dayEntries = buildDayEntries(plannerDays);
+  const packing = buildPackingList(dayEntries, plannerDays);
+
+  const daysGrid = document.createElement('div');
+  daysGrid.className = 'planner-days-grid';
+  output.appendChild(daysGrid);
+
+  try {
+    if (AI_PLANNER_ENDPOINT) {
+      await fetch(AI_PLANNER_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          days: plannerDays,
+          gender: S.gender,
+          aesthetic: S.aes,
+          place: S.place?.name,
+          entries: dayEntries
+        }),
+        signal
+      });
+    }
+
+    for (const entry of dayEntries) {
+      if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(resolve, 220);
+        signal.addEventListener('abort', () => {
+          clearTimeout(timer);
+          reject(new DOMException('Aborted', 'AbortError'));
+        }, { once: true });
+      });
+
+      const card = document.createElement('article');
+      card.className = 'planner-day-card';
+      card.innerHTML = `
+        <div class="planner-day-top">
+          <b>Day ${entry.dayNumber} · ${esc(entry.label)}</b>
+          <span>High ${entry.maxTemp}° · Low ${entry.minTemp}° · Rain ${entry.rain}%</span>
+        </div>
+        <div class="planner-day-occ">${esc(entry.occasion)} · ${esc(entry.look.title)}</div>
+        <ul class="planner-piece-list">
+          ${entry.look.pieces.map(p => `<li><strong>${esc(p.role)}:</strong> ${esc(p.name)}</li>`).join('')}
+        </ul>
+      `;
+      daysGrid.appendChild(card);
+    }
+
+    if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+
+    const packWrap = document.createElement('div');
+    packWrap.innerHTML = renderPackingBlock(packing);
+    output.appendChild(packWrap.firstElementChild);
+
+    setPlannerUiState({ running: false, hasPlan: true });
+    status.textContent = `${plannerDays}-day outfit & packing plan ready for ${genderLabel(S.gender)} (${S.aes}).`;
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      stopPlanner();
+    } else {
+      setPlannerUiState({ running: false, hasPlan: false });
+      status.textContent = 'Could not complete plan: ' + err.message;
+    }
+  }
+}
+
+/* ================= STATE & HAIR LOGIC ================= */
 
 const savedPrefs = readStore('prefs', {});
 
@@ -474,7 +827,10 @@ function draw() {
     ft < 25 ? 'spring' :
     'summer';
 
+  const gTerm = genderSearchTerm(S.gender);
+
   const pinQ = [
+    gTerm,
     S.aes,
     S.occ,
     season,
@@ -485,7 +841,7 @@ function draw() {
     .filter(Boolean)
     .join(' ');
 
-  const pq = `${season} ${S.aes} outfit`;
+  const pq = `${gTerm} ${season} ${S.aes} outfit`;
   const pinUrl = 'https://www.pinterest.com/search/pins/?q=' + encodeURIComponent(pinQ);
 
   $('#app').innerHTML = `
@@ -514,7 +870,7 @@ function draw() {
 
     <div class="hero">
       <div class="copy">
-        <p class="eyebrow outfit-label">Today&rsquo;s outfit</p>
+        <p class="eyebrow outfit-label">Today&rsquo;s outfit · ${esc(genderLabel(S.gender))}</p>
 
         <div class="hero-headline">
           <h2>${esc(L.title)}</h2>
@@ -529,7 +885,7 @@ function draw() {
           <button type="button" data-act="prev" aria-label="Previous look">‹</button>
           <span>0${S.look + 1} / 0${looks.length}</span>
           <button type="button" data-act="next" aria-label="Next look">›</button>
-          <span class="match">${esc(S.occ)} · ${L.score}% match</span>
+          <span class="match">${esc(S.occ)} · ${esc(genderLabel(S.gender))} · ${L.score}% match</span>
         </div>
       </div>
 
@@ -547,14 +903,19 @@ function draw() {
             .join('')}
         </div>
 
-        <a
-          class="pin"
-          href="${esc(pinUrl)}"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Pinterest Inspiration ↗
-        </a>
+        <div class="hero-cta-row">
+          <button type="button" class="pin pin-board-btn" data-open-pinboard="${S.look}">
+            Pinterest Pinboard &amp; Spotlight
+          </button>
+          <a
+            class="pin"
+            href="${esc(pinUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Pinterest Inspiration ↗
+          </a>
+        </div>
       </div>
     </div>
 
@@ -582,8 +943,26 @@ function draw() {
 
   <section class="section-card" id="style">
     <div class="section-header">
-      <h3>Aesthetics</h3>
-      <span class="section-tag">Theme · Fonts · Colours</span>
+      <h3>Aesthetics &amp; Gender</h3>
+      <span class="section-tag">Theme · Silhouette · Fonts · Colours</span>
+    </div>
+
+    <div class="gender-tuner">
+      <span class="occasion-label">Styling for</span>
+      <div class="chips" role="group" aria-label="Gender">
+        ${['female', 'male', 'neutral']
+          .map(g => `
+            <button
+              type="button"
+              class="chip"
+              data-gender="${g}"
+              aria-pressed="${S.gender === g}"
+            >
+              ${esc(genderLabel(g))}
+            </button>
+          `)
+          .join('')}
+      </div>
     </div>
 
     <div class="chips" role="group" aria-label="Aesthetics">
@@ -744,6 +1123,61 @@ document.addEventListener('click', e => {
     return;
   }
 
+  if (e.target.closest('#open-planner-btn')) {
+    document.body.classList.remove('menu-open');
+    const tab = $('#menu-tab');
+    const scrim = $('#panel-scrim');
+    if (tab) tab.setAttribute('aria-expanded', 'false');
+    if (scrim) scrim.hidden = true;
+
+    const modal = $('#planner-modal');
+    if (modal) modal.hidden = false;
+    return;
+  }
+
+  if (e.target.closest('#close-planner-btn')) {
+    const modal = $('#planner-modal');
+    if (modal) modal.hidden = true;
+    return;
+  }
+
+  const dayBtn = e.target.closest('.planner-day-btn');
+  if (dayBtn && dayBtn.dataset.days) {
+    plannerDays = Number(dayBtn.dataset.days) || 3;
+    document.querySelectorAll('.planner-day-btn').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.days) === plannerDays));
+    });
+    return;
+  }
+
+  if (e.target.closest('#run-planner-btn')) {
+    runAiPlanner();
+    return;
+  }
+
+  if (e.target.closest('#stop-planner-btn')) {
+    stopPlanner();
+    return;
+  }
+
+  if (e.target.closest('[data-open-pinboard]') || e.target.closest('#plate')) {
+    if (e.target.closest('#plate a')) return;
+    const idx = Number(e.target.closest('[data-open-pinboard]')?.dataset.openPinboard ?? S.look ?? 0);
+    openPinboardModal(idx);
+    return;
+  }
+
+  if (e.target.closest('#close-pinboard-btn') || e.target.id === 'pinboard-modal') {
+    closePinboardModal();
+    return;
+  }
+
+  if (e.target.id === 'planner-modal') {
+    const modal = $('#planner-modal');
+    if (modal) modal.hidden = true;
+    return;
+  }
+
   const b = e.target.closest('#app button');
   if (!b || !S.w) return;
 
@@ -764,6 +1198,10 @@ document.addEventListener('click', e => {
     S.look = b.dataset.act === 'next'
       ? (cur + 1) % total
       : (cur - 1 + total) % total;
+  } else if (b.dataset.gender) {
+    S.gender = normalizeGender(b.dataset.gender);
+    S.look = null;
+    save();
   } else if (b.dataset.aes) {
     S.aes = b.dataset.aes;
     S.look = null;
@@ -904,7 +1342,12 @@ if (savedPlace && readStore('onboardedV2', false)) {
     if (e.target.closest('a')) setMenu(false);
   });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') setMenu(false);
+    if (e.key === 'Escape') {
+      setMenu(false);
+      closePinboardModal();
+      const plannerModal = $('#planner-modal');
+      if (plannerModal && !plannerModal.hidden) plannerModal.hidden = true;
+    }
   });
   // close the drawer after a city is picked
   document.getElementById('results')?.addEventListener('click', e => {
