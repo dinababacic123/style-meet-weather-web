@@ -2465,3 +2465,69 @@ body.is-intro .results .none { padding: 12px 14px; color: #5f5b54; font: 400 14p
   gap: 6px;
   font-size: 0.86rem;
 }
+/* ==========================================================
+   TRIP PLANNER 1-10 DAY SLIDER & OCCASION SELECTOR
+   ========================================================== */
+
+.planner-questions {
+  display: grid;
+  gap: 18px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: var(--surface-alt);
+  border: 1px solid var(--hairline);
+}
+
+.planner-q-block {
+  display: grid;
+  gap: 10px;
+}
+
+.planner-q-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.planner-q-label {
+  font-family: var(--font-clear);
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.planner-days-readout {
+  padding: 4px 12px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--font-clear);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.planner-slider-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.slider-bound {
+  font-family: var(--font-clear);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  min-width: 18px;
+  text-align: center;
+}
+
+.planner-slider {
+  flex: 1;
+  width: 100%;
+  accent-color: var(--script-color);
+  cursor: pointer;
+}
