@@ -12,7 +12,7 @@
 
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Cinzel:wght@500;600;700&family=Alex+Brush&family=Anton&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;0,6..96,800;1,6..96,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Great+Vibes&family=Italiana&family=Jost:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261208">
+  <link rel="stylesheet" href="styles.css?v=20261212">
 </head>
 
 <body class="is-intro day-mode" data-theme="Clean Girl">
@@ -149,6 +149,7 @@
         <a href="#beauty">Beauty</a>
         <a href="#air">Air Quality</a>
         <a href="#week">5-Day</a>
+        <button type="button" class="nav-action" id="open-planner-btn">AI Day Planner</button>
       </nav>
 
       <div class="panel-block">
@@ -170,8 +171,59 @@
 
   <main id="app" hidden></main>
 
-  <script type="module" src="onboarding.js?v=20261208"></script>
-  <script type="module" src="app.js?v=20261208"></script>
+  <!-- PINTEREST-STYLE PINBOARD & SPOTLIGHT MODAL -->
+  <div class="modal-backdrop" id="pinboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pinboard-title">
+    <div class="modal-card pinboard-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow" id="pinboard-sub">CURATED MOODBOARD</span>
+          <h3 id="pinboard-title">Pinterest Inspiration</h3>
+        </div>
+        <div class="modal-head-actions">
+          <a id="pinboard-ext-link" class="pin" href="#" target="_blank" rel="noopener noreferrer">Open Pinterest ↗</a>
+          <button type="button" class="modal-close" id="close-pinboard-btn" aria-label="Close pinboard">&times;</button>
+        </div>
+      </div>
+
+      <div class="pinboard-body" id="pinboard-content"></div>
+    </div>
+  </div>
+
+  <!-- AI MULTI-DAY OUTFIT & PACKING PLANNER MODAL -->
+  <div class="modal-backdrop" id="planner-modal" hidden role="dialog" aria-modal="true" aria-labelledby="planner-title">
+    <div class="modal-card planner-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">AI STYLIST &amp; PACKING ASSISTANT</span>
+          <h3 id="planner-title">Multi-Day Outfit &amp; Packing Plan</h3>
+        </div>
+        <button type="button" class="modal-close" id="close-planner-btn" aria-label="Close planner">&times;</button>
+      </div>
+
+      <div class="planner-controls">
+        <div class="planner-days" role="group" aria-label="Number of days">
+          <button type="button" class="chip planner-day-btn" data-days="1" aria-pressed="false">1 Day</button>
+          <button type="button" class="chip planner-day-btn" data-days="2" aria-pressed="false">2 Days</button>
+          <button type="button" class="chip planner-day-btn" data-days="3" aria-pressed="true">3 Days</button>
+          <button type="button" class="chip planner-day-btn" data-days="5" aria-pressed="false">5 Days</button>
+        </div>
+
+        <div class="planner-run-actions">
+          <button type="button" class="btn-primary" id="run-planner-btn">Generate Plan</button>
+          <button type="button" class="btn-stop" id="stop-planner-btn" disabled>Stop</button>
+        </div>
+      </div>
+
+      <p class="planner-status" id="planner-status" role="status" aria-live="polite">
+        Choose a duration (1–5 days) to generate outfits and a smart packing list tailored to your gender, style, and forecast.
+      </p>
+
+      <div class="planner-output" id="planner-output"></div>
+    </div>
+  </div>
+
+  <script type="module" src="onboarding.js?v=20261212"></script>
+  <script type="module" src="app.js?v=20261212"></script>
 
 </body>
 </html>
