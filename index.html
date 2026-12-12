@@ -12,7 +12,7 @@
 
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Cinzel:wght@500;600;700&family=Alex+Brush&family=Anton&family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;0,6..96,800;1,6..96,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Great+Vibes&family=Italiana&family=Jost:wght@300;400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css?v=20261213">
+  <link rel="stylesheet" href="styles.css?v=20261214">
 </head>
 
 <body class="is-intro day-mode" data-theme="Clean Girl">
@@ -170,24 +170,6 @@
 
   <main id="app" hidden></main>
 
-  <!-- PINTEREST-STYLE PINBOARD & SPOTLIGHT MODAL -->
-  <div class="modal-backdrop" id="pinboard-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pinboard-title">
-    <div class="modal-card pinboard-card">
-      <div class="modal-head">
-        <div>
-          <span class="eyebrow" id="pinboard-sub">MOODBOARD</span>
-          <h3 id="pinboard-title">Pinterest Inspiration</h3>
-        </div>
-        <div class="modal-head-actions">
-          <a id="pinboard-ext-link" class="pin" href="#" target="_blank" rel="noopener noreferrer">Open Pinterest ↗</a>
-          <button type="button" class="modal-close" id="close-pinboard-btn" aria-label="Close pinboard">&times;</button>
-        </div>
-      </div>
-
-      <div class="pinboard-body" id="pinboard-content"></div>
-    </div>
-  </div>
-
   <!-- MULTI-DAY OUTFIT & PACKING PLANNER MODAL -->
   <div class="modal-backdrop" id="planner-modal" hidden role="dialog" aria-modal="true" aria-labelledby="planner-title">
     <div class="modal-card planner-card">
@@ -202,22 +184,15 @@
       <div class="planner-questions">
         <div class="planner-q-block">
           <div class="planner-q-head">
-            <label for="planner-days-slider" class="planner-q-label">1. How many days?</label>
-            <span class="planner-days-readout" id="planner-days-readout">3 days</span>
+            <span class="planner-q-label">1. How many days?</span>
+            <div class="day-stepper" role="group" aria-label="Adjust number of days">
+              <button type="button" class="stepper-btn" id="days-dec-btn" aria-label="Decrease days">&minus;</button>
+              <span class="planner-days-readout" id="planner-days-readout">3 days</span>
+              <button type="button" class="stepper-btn" id="days-inc-btn" aria-label="Increase days">+</button>
+            </div>
           </div>
-          <div class="planner-slider-wrap">
-            <span class="slider-bound">1</span>
-            <input
-              type="range"
-              id="planner-days-slider"
-              class="planner-slider"
-              min="1"
-              max="10"
-              step="1"
-              value="3"
-            >
-            <span class="slider-bound">10</span>
-          </div>
+
+          <div class="day-pills" id="planner-day-pills" role="group" aria-label="Select days 1 to 10"></div>
         </div>
 
         <div class="planner-q-block">
@@ -234,15 +209,15 @@
       </div>
 
       <p class="planner-status" id="planner-status" role="status" aria-live="polite">
-        Slide to pick 1–10 days and select your occasions to build a daily outfit and packing list.
+        Pick 1–10 days and select your occasions to generate daily outfits and a packing list.
       </p>
 
       <div class="planner-output" id="planner-output"></div>
     </div>
   </div>
 
-  <script type="module" src="onboarding.js?v=20261213"></script>
-  <script type="module" src="app.js?v=20261213"></script>
+  <script type="module" src="onboarding.js?v=20261214"></script>
+  <script type="module" src="app.js?v=20261214"></script>
 
 </body>
 </html>
